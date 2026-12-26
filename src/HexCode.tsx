@@ -1,6 +1,14 @@
-import { useEffect, useRef, useState } from "react";
+import { type Ref, useEffect, useRef, useState } from "react";
 
-export function HexCode({ color }: { color: string }) {
+export function HexCode({
+  color,
+  buttonRef,
+  shortcut,
+}: {
+  color: string;
+  buttonRef?: Ref<HTMLButtonElement>;
+  shortcut?: boolean;
+}) {
   const code = useRef<HTMLOutputElement>(null);
   const attempt = useRef(0);
   const [feedback, setFeedback] = useState<"failed" | number | null>(null);
@@ -32,6 +40,8 @@ export function HexCode({ color }: { color: string }) {
         </output>
         <button
           type="button"
+          ref={buttonRef}
+          aria-keyshortcuts={shortcut ? "C" : undefined}
           aria-label="Copy hex code"
           title="Copy hex code"
           onClick={copy}

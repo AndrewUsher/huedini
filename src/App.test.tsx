@@ -88,3 +88,58 @@ it("clears success and ignores late failures after a roll", async () => {
   expect(screen.queryByText(/^Copied|Copy failed/)).toBeNull();
   expect(window.getSelection()?.toString()).toBe("");
 });
+
+it("copies the latest color globally without moving focus or adding a hunt roll", async () => {
+  const user = userEvent.setup();
+  const write = vi.spyOn(navigator.clipboard, "writeText");
+  vi.spyOn(Math, "random").mockReturnValueOnce(0).mockReturnValue(0.5);
+  render(<App />);
+  await user.keyboard("c");
+  expect(write).toHaveBeenCalledWith("#000000");
+  await user.keyboard(" ");
+  await user.click(screen.getByText("Start Rainbow Hunt"));
+  const focused = document.activeElement;
+  await user.keyboard("c");
+  expect(write).toHaveBeenLastCalledWith("#800000");
+  expect(document.activeElement).toBe(focused);
+  expect(screen.getByText("0 rolls")).toBeTruthy();
+  expect(screen.getByText("Copied #800000")).toBeTruthy();
+});
+
+it("leaves modified, repeated, composing and editable keystrokes alone", () => {
+  userEvent.setup();
+  const write = vi.spyOn(navigator.clipboard, "writeText");
+  render(
+    <>
+      <App />
+      <input />
+      <textarea />
+      <select />
+      <div contentEditable />
+    </>,
+  );
+  for (const flag of ["ctrlKey", "metaKey", "shiftKey", "altKey", "repeat", "isComposing"]) {
+    expect(fireEvent.keyDown(document.body, { key: "c", [flag]: true })).toBe(true);
+  }
+  for (const field of document.querySelectorAll("input,textarea,select,[contenteditable]")) {
+    fireEvent.keyDown(field, { key: "c" });
+  }
+  expect(write).not.toHaveBeenCalled();
+});
+
+it("remembers disabling C while keeping the copy button usable", async () => {
+  const user = userEvent.setup();
+  const write = vi.spyOn(navigator.clipboard, "writeText");
+  const view = render(<App />);
+  await user.click(screen.getByRole("button", { name: "C shortcut", pressed: true }));
+  view.unmount();
+  render(<App />);
+  expect(copyButton().hasAttribute("aria-keyshortcuts")).toBe(false);
+  expect(screen.getByText("Press Space to generate")).toBeTruthy();
+  await user.keyboard("c");
+  expect(write).not.toHaveBeenCalled();
+  await user.click(copyButton());
+  await user.click(screen.getByRole("button", { name: "C shortcut", pressed: false }));
+  await user.keyboard("c");
+  expect(write).toHaveBeenCalledTimes(2);
+});
