@@ -290,3 +290,56 @@ it("keeps 30 entries and replaces the forward branch on a new roll", () => {
   fireEvent.click(back);
   expect(screen.getByText("#000001")).toBeTruthy();
 });
+
+it("restores newest favorites first and persists both ways of removing them", async () => {
+  const user = userEvent.setup();
+  vi.spyOn(Math, "random").mockReturnValueOnce(0).mockReturnValue(0.5);
+  const view = render(<App />);
+  await user.click(screen.getByText("Save favorite"));
+  await user.click(screen.getByText("Click Me"));
+  await user.click(screen.getByText("Save favorite"));
+  view.unmount();
+  render(<App />);
+  expect(screen.getAllByRole("button", { name: /^Use #/ }).map((button) => button.title)).toEqual([
+    "#800000",
+    "#000000",
+  ]);
+  await user.click(screen.getByRole("button", { name: "Remove #000000 from favorites" }));
+  expect(screen.getByText("#800000")).toBeTruthy();
+  await user.click(screen.getByText("Remove favorite"));
+  expect(screen.queryByRole("button", { name: /^Use #/ })).toBeNull();
+  expect(localStorage.getItem("color-favorites")).toBe("[]");
+});
+
+it("normalizes stored favorites and recalls them once without rolling or changing format", async () => {
+  const user = userEvent.setup();
+  localStorage.setItem("color-favorites", JSON.stringify(["#ABC", null, "bad value", "#aabbcc"]));
+  vi.spyOn(Math, "random").mockReturnValue(0);
+  render(<App />);
+  await user.click(screen.getByText("RGB"));
+  await user.click(screen.getByText("Start Rainbow Hunt"));
+  const swatch = screen.getByRole("button", { name: /^Use #/ });
+  swatch.focus();
+  await user.keyboard("{Enter} ");
+  expect(screen.getByText("rgb(170 187 204)")).toBeTruthy();
+  expect(screen.getByText("Remove favorite")).toBeTruthy();
+  expect(screen.getByText("0 rolls")).toBeTruthy();
+  await user.click(screen.getByText("Back"));
+  expect(screen.getByText("rgb(0 0 0)")).toBeTruthy();
+});
+
+it.each(["getItem", "setItem"] as const)(
+  "keeps favorites in memory when %s fails",
+  async (method) => {
+    const user = userEvent.setup();
+    vi.spyOn(Storage.prototype, method).mockImplementation(() => {
+      throw new Error("blocked");
+    });
+    render(<App />);
+    await user.click(screen.getByText("Save favorite"));
+    expect(screen.getByText(/only for this session/)).toBeTruthy();
+    expect(screen.getByRole("button", { name: /^Use #/ })).toBeTruthy();
+    await user.click(screen.getByText("Remove favorite"));
+    expect(screen.queryByRole("button", { name: /^Use #/ })).toBeNull();
+  },
+);

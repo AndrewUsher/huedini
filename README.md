@@ -6,6 +6,8 @@ Open the page and you'll get a random background color. Choose **HEX**, **RGB**,
 
 Use **Back** and **Forward** to revisit the last 30 colors in this tab, including the current color and any custom colors you applied. Going back and generating or applying a color replaces the forward history. Browsing keeps your selected format and leaves Rainbow Hunt progress unchanged. Reloading starts a fresh history.
 
+Choose **Save favorite** to keep the current color in this browser. Favorites appear newest first. Select a swatch to return to that color, or use **×** to remove it. **Remove favorite** removes the current color without changing the background. Selecting a different favorite adds it to history without counting as a Rainbow Hunt roll. If storage is unavailable, changes last only until you reload or close the page.
+
 Outside Rainbow Hunt, paste a HEX, RGB, or HSL value into **Custom color** and press Enter or **Apply**. For example, `369`, `#336699`, `rgb(51 102 153)`, and `hsl(210 50% 40%)` all give the same background. HEX accepts three or six digits with an optional `#`. RGB and HSL accept spaces or commas between components. Your selected output format stays the same.
 
 Press **C** or use the copy button to copy the displayed value, such as `#336699`, `rgb(51 102 153)`, or `hsl(210 50% 40%)`. A checkmark confirms success. If clipboard access fails, the page selects the code so you can copy it manually. Copying never changes the color or adds a roll.
