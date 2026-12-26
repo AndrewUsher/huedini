@@ -34,7 +34,18 @@ function huntTextColor(hex: string) {
 
 export function App() {
   const copyButton = useRef<HTMLButtonElement>(null);
-  const [color, setColor] = useState(randomColor);
+  const [{ colors, index }, setHistory] = useState(() => ({
+    colors: [randomColor()],
+    index: 0,
+  }));
+  const color = colors[index];
+
+  function addColor(next: string) {
+    setHistory(({ colors, index }) => {
+      const entries = [...colors.slice(0, index + 1), next].slice(-30);
+      return { colors: entries, index: entries.length - 1 };
+    });
+  }
 
   const [format, setFormat] = useState(restoreFormat);
   function changeFormat(next: Format) {
@@ -52,7 +63,7 @@ export function App() {
 
   function roll() {
     const color = randomColor();
-    setColor(color);
+    addColor(color);
     dispatch({ type: "roll", color });
   }
 
@@ -116,7 +127,23 @@ export function App() {
       </p>
       <ColorCode key={color + format} color={color} format={format} buttonRef={copyButton} />
       <FormatSelector format={format} onChange={changeFormat} />
-      {!hunt.active && <CustomColor onApply={setColor} />}
+      <div role="group" aria-label="Color history" className="mx-auto mt-2 flex w-fit gap-2">
+        {(["Back", "Forward"] as const).map((label, i) => {
+          const target = index + (i === 0 ? -1 : 1);
+          return (
+            <button
+              key={label}
+              type="button"
+              disabled={target < 0 || target >= colors.length}
+              onClick={() => setHistory({ colors, index: target })}
+              className="h-11 w-30 cursor-pointer rounded-xl bg-[#141528] text-white enabled:hover:bg-black disabled:cursor-default disabled:text-white/50"
+            >
+              {label}
+            </button>
+          );
+        })}
+      </div>
+      {!hunt.active && <CustomColor onApply={addColor} />}
       <RainbowHunt
         hunt={hunt}
         dispatch={dispatch}
