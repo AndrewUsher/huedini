@@ -1,3 +1,4 @@
+import { ColorRange, randomColor, rangeError, unrestricted } from "./ColorRange";
 import { ContrastChecker } from "./ContrastChecker";
 import { Favorites } from "./Favorites";
 import { CustomColor } from "./CustomColor";
@@ -15,15 +16,6 @@ function restoreFormat(): Format {
   } catch {
     return "hex";
   }
-}
-
-function randomColor() {
-  return (
-    "#" +
-    Math.floor(Math.random() * 0x1000000)
-      .toString(16)
-      .padStart(6, "0")
-  );
 }
 
 export function App() {
@@ -55,8 +47,11 @@ export function App() {
   const button = useRef<HTMLButtonElement>(null);
   useEffect(() => saveHunt(hunt), [hunt]);
 
+  const [limits, setLimits] = useState(unrestricted);
+  const error = rangeError(limits);
+
   function roll() {
-    const color = randomColor();
+    const color = randomColor(limits);
     addColor(color);
     dispatch({ type: "roll", color });
   }
@@ -93,7 +88,7 @@ export function App() {
       )
         return;
       event.preventDefault();
-      if (!event.repeat) roll();
+      if (!event.repeat) button.current?.click();
     }
     window.addEventListener("keydown", handleKey);
     return () => window.removeEventListener("keydown", handleKey);
@@ -111,8 +106,9 @@ export function App() {
       <button
         type="button"
         ref={button}
+        disabled={!!error}
         onClick={roll}
-        className="mb-3 h-[2em] w-full cursor-pointer rounded-md bg-[#141528] text-white text-[1.6rem] hover:bg-black motion-safe:transition-colors motion-safe:duration-600 sm:w-[30%]"
+        className="disabled:cursor-not-allowed disabled:opacity-60 mb-3 h-[2em] w-full cursor-pointer rounded-md bg-[#141528] text-white text-[1.6rem] hover:bg-black motion-safe:transition-colors motion-safe:duration-600 sm:w-[30%]"
       >
         Click Me
       </button>
@@ -137,6 +133,7 @@ export function App() {
           );
         })}
       </div>
+      <ColorRange limits={limits} onChange={setLimits} error={error} />
       <Favorites color={color} onSelect={addColor} />
       {!hunt.active && <CustomColor onApply={addColor} />}
       <ContrastChecker background={color} />

@@ -76,6 +76,10 @@ export function parseColor(input: string) {
   const lightness = parseComponent(parts[2], "%", 100) / 100;
   if (![hue, saturation, lightness].every(Number.isFinite)) return null;
 
+  return hslToHex(hue, saturation, lightness);
+}
+
+export function hslToHex(hue: number, saturation: number, lightness: number) {
   // HSL to sRGB, with the three channels offset by a third of a turn.
   const amplitude = saturation * Math.min(lightness, 1 - lightness);
   return toHex(
