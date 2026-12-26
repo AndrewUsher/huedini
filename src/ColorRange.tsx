@@ -1,0 +1,112 @@
+import { hslToHex } from "./color";
+
+export const unrestricted = {
+  hueFrom: "0",
+  hueTo: "359",
+  saturationFrom: "0",
+  saturationTo: "100",
+  lightnessFrom: "0",
+  lightnessTo: "100",
+};
+type Limits = typeof unrestricted;
+const channels = ["hue", "saturation", "lightness"] as const;
+
+export function rangeError(limits: Limits) {
+  for (const channel of channels) {
+    const max = channel === "hue" ? 359 : 100;
+    const from = limits[`${channel}From`];
+    const to = limits[`${channel}To`];
+    if (
+      [from, to].some((value) => !value || !Number.isInteger(+value) || +value < 0 || +value > max)
+    )
+      return `Enter whole numbers from 0 to ${max} for ${channel}.`;
+    if (channel !== "hue" && +from > +to) return `The starting ${channel} must be at most ${to}%.`;
+  }
+}
+
+function sample(from: number, to: number) {
+  return from + Math.floor(Math.random() * (to - from + 1));
+}
+
+function isUnrestricted(limits: Limits) {
+  return channels.every(
+    (channel) =>
+      +limits[`${channel}From`] === 0 && +limits[`${channel}To`] === +unrestricted[`${channel}To`],
+  );
+}
+
+export function randomColor(limits = unrestricted) {
+  if (isUnrestricted(limits)) {
+    return (
+      "#" +
+      Math.floor(Math.random() * 0x1000000)
+        .toString(16)
+        .padStart(6, "0")
+    );
+  }
+  const start = +limits.hueFrom;
+  const end = +limits.hueTo;
+  return hslToHex(
+    sample(start, end < start ? end + 360 : end) % 360,
+    sample(+limits.saturationFrom, +limits.saturationTo) / 100,
+    sample(+limits.lightnessFrom, +limits.lightnessTo) / 100,
+  );
+}
+
+export function ColorRange({
+  limits,
+  onChange,
+  error,
+}: {
+  limits: Limits;
+  onChange: (limits: Limits) => void;
+  error?: string;
+}) {
+  return (
+    <details className="mx-auto mt-4 max-w-[26rem] rounded-xl bg-[#141528] p-3 text-left text-white">
+      <summary className="cursor-pointer">
+        Color range{error ? " — check limits" : !isUnrestricted(limits) ? " — active" : ""}
+      </summary>
+      <div className="mt-2 grid grid-cols-[1.5fr_1fr_1fr] items-center gap-2">
+        <span />
+        <span>From</span>
+        <span>To</span>
+        {channels.map((channel) => (
+          <div className="contents" key={channel}>
+            <span className="capitalize">
+              {channel} {channel === "hue" ? "°" : "%"}
+            </span>
+            {(["From", "To"] as const).map((side) => {
+              const key = `${channel}${side}` as const;
+              return (
+                <input
+                  key={key}
+                  type="number"
+                  min={0}
+                  max={channel === "hue" ? 359 : 100}
+                  aria-label={`${channel} ${side.toLowerCase()}`}
+                  className="h-11 min-w-0 rounded-lg border border-white/60 px-2"
+                  value={limits[key]}
+                  onChange={(event) => onChange({ ...limits, [key]: event.target.value })}
+                />
+              );
+            })}
+          </div>
+        ))}
+      </div>
+      <p className="my-3 text-sm">For reds, try 340° to 20°. Hue wraps through 0°.</p>
+      {error && (
+        <p role="alert" className="mb-2">
+          {error}
+        </p>
+      )}
+      <button
+        type="button"
+        className="h-11 cursor-pointer rounded-lg bg-white px-4 text-[#141528]"
+        onClick={() => onChange(unrestricted)}
+      >
+        Reset range
+      </button>
+    </details>
+  );
+}

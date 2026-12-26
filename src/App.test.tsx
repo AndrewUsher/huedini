@@ -414,3 +414,30 @@ it("checks both AA sizes as the text and background colors change", () => {
   expect(screen.getByText("Contrast ratio 1:1")).toBeTruthy();
   expect(screen.getByText("Large text (AA) · Fail")).toBeTruthy();
 });
+
+it("uses current limits for click and Space, wraps hue and resets to RGB", () => {
+  const random = vi.spyOn(Math, "random").mockReturnValue(0);
+  render(<App />);
+  fireEvent.click(screen.getByText("Color range"));
+  function set(name: string, value: string) {
+    fireEvent.change(screen.getByLabelText(name), { target: { value } });
+  }
+  set("hue from", "300");
+  set("hue to", "59");
+  set("saturation from", "100");
+  set("lightness from", "50");
+  set("lightness to", "50");
+  fireEvent.click(screen.getByText("Click Me"));
+  expect(screen.getByText("#ff00ff")).toBeTruthy();
+  random.mockReturnValue(0.5);
+  fireEvent.keyDown(document.body, { key: " " });
+  expect(screen.getByText("#ff0000")).toBeTruthy();
+  set("lightness to", "49");
+  expect(screen.getByRole("alert")).toBeTruthy();
+  random.mockClear();
+  fireEvent.keyDown(document.body, { key: " " });
+  expect(random).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByText("Reset range"));
+  fireEvent.keyDown(document.body, { key: " " });
+  expect(screen.getByText("#800000")).toBeTruthy();
+});
