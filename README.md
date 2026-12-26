@@ -4,6 +4,8 @@ Try it at [random-colors.andrewusher.dev](https://random-colors.andrewusher.dev/
 
 Open the page and you'll get a random background color. Its six-digit hex code appears below the button. Click **Click Me** or press Space to try another color.
 
+Use **Copy hex code** beside the color to copy all six digits and the leading `#`. A checkmark confirms success. If clipboard access fails, the page selects the code so you can copy it manually. Copying never changes the color or adds a roll.
+
 ## Rainbow Hunt
 
 Select **Start Rainbow Hunt** to collect seven stripes. Only new rolls during a hunt count. The first matching color fills each stripe. Duplicates and misses still add to your roll count.
@@ -21,7 +23,7 @@ pnpm install
 pnpm dev
 ```
 
-Open the local URL that Vite prints in your terminal. The React component in [src/main.tsx](src/main.tsx) handles color changes and uses Tailwind classes for the layout.
+Open the local URL that Vite prints in your terminal. The React component in [src/App.tsx](src/App.tsx) handles color changes and uses Tailwind classes for the layout.
 
 ## Check your changes
 
