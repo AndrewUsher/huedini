@@ -441,3 +441,31 @@ it("uses current limits for click and Space, wraps hue and resets to RGB", () =>
   fireEvent.keyDown(document.body, { key: " " });
   expect(screen.getByText("#800000")).toBeTruthy();
 });
+
+it("keeps the original and its harmony in hex across rolls and history", async () => {
+  const user = userEvent.setup();
+  history.replaceState(null, "", "/#ff0000");
+  vi.spyOn(Math, "random").mockReturnValue(0.5);
+  render(<App />);
+  await user.click(screen.getByText("RGB"));
+  await user.click(screen.getByText("Color harmonies"));
+  const selector = screen.getByLabelText("Palette");
+  const swatches = () => screen.getByRole("list", { name: /palette/ }).textContent;
+  expect(swatches()).toBe("Original\n#ff0000+180°\n#00ffff");
+  await user.selectOptions(selector, "Analogous");
+  expect(swatches()).toBe("Original\n#ff0000-30°\n#ff0080+30°\n#ff8000");
+  await user.selectOptions(selector, "Triadic");
+  expect(swatches()).toBe("Original\n#ff0000-120°\n#0000ff+120°\n#00ff00");
+  await user.click(screen.getByText("Click Me"));
+  expect(swatches()).toBe("Original\n#800000-120°\n#000080+120°\n#008000");
+  await user.click(screen.getByText("Back"));
+  expect(swatches()).toContain("Original\n#ff0000");
+});
+
+it("explains why gray swatches match", () => {
+  history.replaceState(null, "", "/#808080");
+  render(<App />);
+  fireEvent.click(screen.getByText("Color harmonies"));
+  expect(screen.getAllByText(/° #808080/)).toHaveLength(1);
+  expect(screen.getByText(/Gray has no saturation/)).toBeTruthy();
+});
