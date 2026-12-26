@@ -1,3 +1,4 @@
+import { colorMetrics } from "./color";
 export const stripes = [
   { name: "Red", start: 345, sample: "#ff4055" },
   { name: "Orange", start: 15, sample: "#ff912e" },
@@ -16,18 +17,12 @@ export function stripeIndex(hue: number) {
 }
 
 export function classify(hex: string) {
-  const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
-  const max = Math.max(r, g, b),
-    min = Math.min(r, g, b);
-  const sum = max + min,
-    delta = max - min;
+  const { sum, delta, hue } = colorMetrics(hex);
   // Compare on the byte scale so threshold colors stay inclusive.
   if (sum < 510 * 0.15) return "Too dark to collect.";
   if (sum > 510 * 0.85) return "Too light to collect.";
   if (!delta || delta * 10 < 3 * Math.min(sum, 510 - sum)) return "Too muted to collect.";
-  const sector =
-    max === r ? (g - b) / delta : max === g ? 2 + (b - r) / delta : 4 + (r - g) / delta;
-  return stripeIndex((sector * 60 + 360) % 360);
+  return stripeIndex(hue);
 }
 
 export interface Hunt {

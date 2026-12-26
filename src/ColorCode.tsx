@@ -1,12 +1,17 @@
+import { formatColor, type Format } from "./color";
 import { type Ref, useEffect, useRef, useState } from "react";
 
-export function HexCode({
-  color,
+export function ColorCode({
+  color: hex,
+  format,
   buttonRef,
 }: {
   color: string;
+  format: Format;
   buttonRef?: Ref<HTMLButtonElement>;
 }) {
+  const color = formatColor(hex, format);
+  const label = `Copy ${format} code`;
   const code = useRef<HTMLOutputElement>(null);
   const attempt = useRef(0);
   const [feedback, setFeedback] = useState<"failed" | number | null>(null);
@@ -32,18 +37,21 @@ export function HexCode({
   const copied = typeof feedback === "number";
   return (
     <div>
-      <div className="inline-flex items-center gap-2 rounded-xl bg-[#141528] pl-4 text-white">
-        <output ref={code} className="select-all text-[1.6rem]">
+      <div className="inline-flex w-full max-w-[26rem] items-center gap-2 rounded-xl bg-[#141528] pl-4 text-white">
+        <output
+          ref={code}
+          className="flex-1 min-w-0 select-all text-[clamp(0.875rem,4.7vw,1.6rem)]"
+        >
           {color}
         </output>
         <button
           type="button"
           ref={buttonRef}
           aria-keyshortcuts="C"
-          aria-label="Copy hex code"
-          title="Copy hex code"
+          aria-label={label}
+          title={label}
           onClick={copy}
-          className="grid size-11 cursor-pointer place-items-center rounded-xl hover:bg-white/15"
+          className="grid shrink-0 size-11 cursor-pointer place-items-center rounded-xl hover:bg-white/15"
         >
           <svg
             aria-hidden="true"

@@ -2,9 +2,9 @@
 
 Try it at [random-colors.andrewusher.dev](https://random-colors.andrewusher.dev/).
 
-Open the page and you'll get a random background color. Its six-digit hex code appears below the button. Click **Click Me** or press Space to try another color.
+Open the page and you'll get a random background color. Choose **HEX**, **RGB**, or **HSL** below the color code to change its CSS format without changing the background or adding a hunt roll. Use the arrow keys while the selector has focus. The generator starts in HEX and remembers your choice across rolls and, when local storage is available, across visits. Click **Click Me** or press Space to try another color.
 
-Press **C** or use **Copy hex code** beside the color to copy all six digits and the leading `#`. A checkmark confirms success. If clipboard access fails, the page selects the code so you can copy it manually. Copying never changes the color or adds a roll.
+Press **C** or use the copy button to copy the displayed value, such as `#336699`, `rgb(51 102 153)`, or `hsl(210 50% 40%)`. A checkmark confirms success. If clipboard access fails, the page selects the code so you can copy it manually. Copying never changes the color or adds a roll.
 
 The C shortcut skips editable fields and ignores modifier keys and held-key repeats. Ctrl+C and Cmd+C still copy your selection.
 
