@@ -395,3 +395,22 @@ it("selects the shared URL when clipboard access fails", async () => {
   const input = screen.getByLabelText<HTMLInputElement>("Color link");
   expect(input.value.slice(input.selectionStart!, input.selectionEnd!)).toBe(location.href);
 });
+
+it("checks both AA sizes as the text and background colors change", () => {
+  history.replaceState(null, "", "/#ffffff");
+  vi.spyOn(Math, "random").mockReturnValue(0xff0000 / 0x1000000);
+  render(<App />);
+  fireEvent.click(screen.getByText("Check text contrast"));
+  expect(screen.getByText("Contrast ratio 21:1")).toBeTruthy();
+  expect(screen.getByText("Normal text (AA) · Pass")).toBeTruthy();
+  fireEvent.change(screen.getByLabelText("Text color"), { target: { value: "#ff0000" } });
+  const preview = screen.getByText("A splash of color").parentElement!;
+  expect(preview.style.color).toBe("rgb(255, 0, 0)");
+  expect(screen.getByText("Contrast ratio 4:1")).toBeTruthy();
+  expect(screen.getByText("Normal text (AA) · Fail")).toBeTruthy();
+  expect(screen.getByText("Large text (AA) · Pass")).toBeTruthy();
+  fireEvent.click(screen.getByText("Click Me"));
+  expect(preview.style.backgroundColor).toBe(preview.style.color);
+  expect(screen.getByText("Contrast ratio 1:1")).toBeTruthy();
+  expect(screen.getByText("Large text (AA) · Fail")).toBeTruthy();
+});
