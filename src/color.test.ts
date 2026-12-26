@@ -1,5 +1,5 @@
 import { it, expect } from "vitest";
-import { formatColor, parseColor } from "./color";
+import { colorScale, formatColor, parseColor } from "./color";
 
 it.each([
   ["#000000", "0 0 0", "0 0% 0%"],
@@ -51,3 +51,10 @@ it.each([
   "hsl(0 -1% 50%)",
   "hsl(blue 50% 50%)",
 ])("rejects malformed or out-of-range %s", (input) => expect(parseColor(input)).toBeNull());
+
+it.each(["#000000", "#ffffff"])("keeps all nine steps valid for %s", (base) => {
+  const scale = colorScale(base);
+  expect(scale).toHaveLength(9);
+  expect(scale.filter(({ hex }) => hex === base)).toHaveLength(5);
+  for (const { hex } of scale) expect(hex).toMatch(/^#[0-9a-f]{6}$/);
+});

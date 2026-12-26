@@ -110,3 +110,12 @@ export function textColor(hex: string) {
   const whiteContrast = 1.05 / (luminance + 0.05);
   return blackContrast > whiteContrast ? "black" : "white";
 }
+
+export function colorScale(color: string) {
+  const rgb = channels(color);
+  return [80, 60, 40, 20, 0, -20, -40, -60, -80].map((step) => {
+    const target = step > 0 ? 255 : 0;
+    const hex = toHex(rgb.map((value) => value + ((target - value) * Math.abs(step)) / 100));
+    return { step, hex };
+  });
+}

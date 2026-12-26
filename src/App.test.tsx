@@ -469,3 +469,28 @@ it("explains why gray swatches match", () => {
   expect(screen.getAllByText(/° #808080/)).toHaveLength(1);
   expect(screen.getByText(/Gray has no saturation/)).toBeTruthy();
 });
+
+it("centers the scale on the selected tint or shade and follows history", async () => {
+  const user = userEvent.setup();
+  location.hash = "#ff0000";
+  render(<App />);
+  await user.click(screen.getByText("Tints and shades"));
+  const scale = screen.getByRole("group", { name: "Color scale" });
+  expect(Array.from(scale.children, (row) => row.textContent?.slice(-7))).toEqual([
+    "#ffcccc",
+    "#ff9999",
+    "#ff6666",
+    "#ff3333",
+    "#ff0000",
+    "#cc0000",
+    "#990000",
+    "#660000",
+    "#330000",
+  ]);
+  await user.click(screen.getByText("20% white #ff3333"));
+  expect(screen.getByText("Base #ff3333")).toBeTruthy();
+  await user.click(screen.getByText("20% black #cc2929"));
+  expect(screen.getByText("Base #cc2929")).toBeTruthy();
+  await user.click(screen.getByRole("button", { name: "Back" }));
+  expect(screen.getByText("Base #ff3333")).toBeTruthy();
+});
