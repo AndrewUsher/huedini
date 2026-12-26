@@ -4,3 +4,176 @@
 @theme {
   --font-sans: "Montserrat", sans-serif;
 }
+
+.hunt-entry,
+.hunt {
+  margin: 1.25rem auto;
+  color: white;
+  background: rgb(14 15 32 / 91%);
+  border: 1px solid #ffffff45;
+  box-shadow: 0 8px 24px #0002;
+}
+.hunt-entry,
+.hunt button {
+  cursor: pointer;
+  min-height: 44px;
+  padding: 0.55rem 0.85rem;
+  border-radius: 2rem;
+  font-size: 0.875rem;
+}
+.hunt-entry {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding-inline: 1.2rem;
+}
+.hunt-entry:hover {
+  background: #141528;
+}
+button:focus-visible {
+  outline: 3px solid white;
+  box-shadow: 0 0 0 6px #141528;
+}
+.hunt {
+  position: relative;
+  max-width: 27rem;
+  padding: 1.25rem clamp(0.6rem, 3vw, 1.5rem) 0.8rem;
+  border-radius: 1.5rem;
+  font-variant-numeric: tabular-nums;
+}
+.hunt h2 {
+  font-size: 1.45rem;
+}
+.rainbow {
+  position: relative;
+  width: min(86%, 18rem);
+  margin: 1rem auto 0.45rem;
+}
+.rainbow span {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  font-size: clamp(1rem, 5vw, 1.5rem);
+}
+.hunt [role="status"] p:first-child,
+.guide {
+  color: #d2d5e8;
+  font-size: 0.875rem;
+}
+.hunt [role="status"] p + p {
+  margin-top: 0.4rem;
+}
+.actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-top: 1rem;
+  border-top: 1px solid #ffffff30;
+  padding-top: 0.65rem;
+}
+.actions p {
+  width: 100%;
+  margin-bottom: 0.5rem;
+}
+.actions button:hover,
+.actions [aria-expanded="true"] {
+  background: #ffffff20;
+}
+.actions .again {
+  background: white;
+  color: #141528;
+}
+.actions .again:hover {
+  background: #d2d5e8;
+}
+.guide {
+  text-align: left;
+  padding: 0.75rem 0.25rem;
+}
+.guide p {
+  margin-bottom: 0.65rem;
+}
+.guide li {
+  display: grid;
+  grid-template-columns: 1rem 1fr 1.2fr auto;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.4rem 0;
+}
+.guide li span {
+  height: 1rem;
+  border: 1px solid #fff8;
+  border-radius: 50%;
+}
+.guide code {
+  color: white;
+  font-size: 0.8rem;
+}
+.confetti {
+  display: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .draw {
+    animation: draw 0.5s ease-out;
+  }
+  .confetti {
+    display: block;
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+    border-radius: inherit;
+  }
+  .confetti i {
+    position: absolute;
+    width: 7px;
+    height: 12px;
+    animation: fall 1.4s ease-in both;
+  }
+}
+@keyframes draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes fall {
+  from {
+    top: -5%;
+  }
+  to {
+    top: 105%;
+    transform: rotate(540deg);
+  }
+}
+@media (max-height: 950px), (max-width: 640px) {
+  main[data-playing="true"] {
+    padding-top: 1rem;
+  }
+  main[data-playing="true"] h1,
+  main[data-playing="true"] > p {
+    margin-bottom: 1rem;
+  }
+}
+@media (max-width: 420px) {
+  .actions button {
+    padding-inline: 0.55rem;
+  }
+  .guide li {
+    font-size: 0.8rem;
+  }
+  main[data-playing="true"] h1 {
+    font-size: 1.65rem;
+  }
+}
+main[data-playing="true"] > button:first-of-type {
+  color: white;
+  background-color: #141528cc;
+}
+main[data-playing="true"] > button:first-of-type:hover {
+  background-color: #141528;
+}

@@ -2,6 +2,14 @@
 
 Open the page and you'll get a random background color. Its six-digit hex code appears below the button. Click **Click Me** or press Space to try another color.
 
+## Rainbow Hunt
+
+Select **Start Rainbow Hunt** to collect seven stripes. Only new rolls during a hunt count. The first matching color fills each stripe. Duplicates and misses still add to your roll count.
+
+Open **Color guide** for the hue ranges and your collected hex codes. Each HSL hue range includes its starting angle and excludes its end. Colors below 30% saturation are too muted to collect. Lightness must be between 15% and 85%, inclusive.
+
+**Exit** pauses an unfinished hunt. **Restart** clears it after confirmation. Once you finish, **Hunt Again** starts a fresh rainbow and **Exit** returns to the generator. Your progress and lowest roll count are saved in this browser when local storage is available.
+
 ## Run locally
 
 With Node.js 24 and pnpm 12 installed, run these commands from the project root.
@@ -15,7 +23,7 @@ Open the local URL that Vite prints in your terminal. The React component in [sr
 
 ## Check your changes
 
-Run `pnpm typecheck` to check TypeScript and `pnpm lint` to run Oxlint.
+Run `pnpm test` for the Vitest suite. Run `pnpm typecheck` to check TypeScript and `pnpm lint` to run Oxlint.
 
 Use `pnpm format:check` to see which files need formatting. Run `pnpm format` to apply Oxfmt's changes.
 
