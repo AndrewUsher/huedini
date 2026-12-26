@@ -249,3 +249,44 @@ it.each(["rgb(51 102 153)", "hsl(210 50% 40%)"])(
     expect(screen.getByRole("main").style.backgroundColor).toBe("rgb(51, 102, 153)");
   },
 );
+
+it("revisits colors in the selected format without generating or counting hunt rolls", async () => {
+  const user = userEvent.setup();
+  const random = vi.spyOn(Math, "random").mockReturnValueOnce(0).mockReturnValue(0.5);
+  render(<App />);
+  const back = screen.getByRole<HTMLButtonElement>("button", { name: "Back" });
+  const forward = screen.getByRole<HTMLButtonElement>("button", { name: "Forward" });
+  expect(back.disabled).toBe(true);
+  expect(forward.disabled).toBe(true);
+  await user.type(screen.getByRole("textbox"), "369{Enter}");
+  await user.click(screen.getByText("Start Rainbow Hunt"));
+  await user.click(screen.getByText("Click Me"));
+  await user.click(screen.getByText("RGB"));
+  random.mockClear();
+  await user.click(back);
+  expect(screen.getByText("rgb(51 102 153)")).toBeTruthy();
+  expect(screen.getByRole("main").style.backgroundColor).toBe("rgb(51, 102, 153)");
+  await user.click(forward);
+  expect(screen.getByText("rgb(128 0 0)")).toBeTruthy();
+  expect(forward.disabled).toBe(true);
+  expect(random).not.toHaveBeenCalled();
+  expect(screen.getByText("1 roll")).toBeTruthy();
+});
+
+it("keeps 30 entries and replaces the forward branch on a new roll", () => {
+  let value = 0;
+  vi.spyOn(Math, "random").mockImplementation(() => value++ / 0x1000000);
+  render(<App />);
+  const back = screen.getByRole<HTMLButtonElement>("button", { name: "Back" });
+  const forward = screen.getByRole<HTMLButtonElement>("button", { name: "Forward" });
+  for (let i = 0; i < 30; i++) fireEvent.keyDown(document.body, { key: " " });
+  for (let i = 0; i < 29; i++) fireEvent.click(back);
+  expect(screen.getByText("#000001")).toBeTruthy();
+  expect(back.disabled).toBe(true);
+  expect(forward.disabled).toBe(false);
+  fireEvent.click(screen.getByText("Click Me"));
+  expect(screen.getByText("#00001f")).toBeTruthy();
+  expect(forward.disabled).toBe(true);
+  fireEvent.click(back);
+  expect(screen.getByText("#000001")).toBeTruthy();
+});
