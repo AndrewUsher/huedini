@@ -1,10 +1,11 @@
+import { ContrastChecker } from "./ContrastChecker";
 import { Favorites } from "./Favorites";
 import { CustomColor } from "./CustomColor";
 import { ColorCode } from "./ColorCode";
 import { reduceHunt, restoreHunt, saveHunt } from "./hunt";
 import { RainbowHunt } from "./RainbowHunt";
 import { useEffect, useState, useReducer, useRef } from "react";
-import { channels, formats, type Format } from "./color";
+import { textColor, formats, type Format } from "./color";
 import { FormatSelector } from "./FormatSelector";
 
 function restoreFormat(): Format {
@@ -23,17 +24,6 @@ function randomColor() {
       .toString(16)
       .padStart(6, "0")
   );
-}
-
-function textColor(hex: string) {
-  const [r, g, b] = channels(hex).map((channel) => {
-    const value = channel / 255;
-    return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
-  });
-  const luminance = 0.2126 * r + 0.7152 * g + 0.0722 * b;
-  const blackContrast = (luminance + 0.05) / 0.05;
-  const whiteContrast = 1.05 / (luminance + 0.05);
-  return blackContrast > whiteContrast ? "black" : "white";
 }
 
 export function App() {
@@ -149,6 +139,7 @@ export function App() {
       </div>
       <Favorites color={color} onSelect={addColor} />
       {!hunt.active && <CustomColor onApply={addColor} />}
+      <ContrastChecker background={color} />
       <RainbowHunt
         hunt={hunt}
         dispatch={dispatch}
