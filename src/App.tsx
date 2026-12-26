@@ -1,4 +1,5 @@
 import { ColorPalette } from "./ColorPalette";
+import { ColorScale } from "./ColorScale";
 import { ColorRange, randomColor, rangeError, unrestricted } from "./ColorRange";
 import { ContrastChecker } from "./ContrastChecker";
 import { Favorites } from "./Favorites";
@@ -138,6 +139,7 @@ export function App() {
       <Favorites color={color} onSelect={addColor} />
       {!hunt.active && <CustomColor onApply={addColor} />}
       <ColorPalette color={color} />
+      <ColorScale color={color} onSelect={addColor} />
       <ContrastChecker background={color} />
       <RainbowHunt
         hunt={hunt}
