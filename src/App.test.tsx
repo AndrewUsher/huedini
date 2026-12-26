@@ -13,6 +13,22 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
+it.each([
+  ["#ffffff", "black"],
+  ["#000000", "white"],
+  ["#ffff00", "black"],
+  ["#808080", "black"],
+  ["#757575", "white"],
+  ["#767676", "black"],
+])("uses the higher-contrast foreground on %s in both modes", (background, foreground) => {
+  history.replaceState(null, "", "/" + background);
+  render(<App />);
+  const main = screen.getByRole("main");
+  expect(main.style.color).toBe(foreground);
+  fireEvent.click(screen.getByText("Start Rainbow Hunt"));
+  expect(main.style.color).toBe(foreground);
+});
+
 function copyButton() {
   return screen.getByRole("button", { name: "Copy hex code" });
 }
