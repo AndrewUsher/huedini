@@ -7,6 +7,7 @@ import { ColorCode } from "./ColorCode";
 
 afterEach(() => {
   cleanup();
+  history.replaceState(null, "", "/");
   localStorage.clear();
   vi.restoreAllMocks();
   vi.useRealTimers();
@@ -139,6 +140,8 @@ it("changes and copies formats by keyboard without rolling during a hunt", async
   const main = screen.getByRole("main");
   const background = main.style.backgroundColor;
   copyButton().focus();
+  await user.tab();
+  expect(document.activeElement).toBe(screen.getByRole("button", { name: "Copy link" }));
   await user.tab();
   expect(document.activeElement).toBe(screen.getByRole("radio", { name: "HEX" }));
   await user.keyboard("{ArrowRight} c");
@@ -343,3 +346,36 @@ it.each(["getItem", "setItem"] as const)(
     expect(screen.queryByRole("button", { name: /^Use #/ })).toBeNull();
   },
 );
+
+it.each(["#abc", "#12345g", "#12345678", ""])("falls back to a random color for %s", (hash) => {
+  history.replaceState(null, "", "/" + hash);
+  vi.spyOn(Math, "random").mockReturnValue(0.5);
+  render(<App />);
+  expect(screen.getByText("#800000")).toBeTruthy();
+});
+
+it("opens a shared shade and copies the current shade in hex without navigating", async () => {
+  const user = userEvent.setup();
+  history.replaceState(null, "", "/colors/?a=1#00AbCd");
+  vi.spyOn(Math, "random").mockReturnValue(0);
+  render(<App />);
+  expect(screen.getByText("#00abcd")).toBeTruthy();
+  await user.click(screen.getByText("RGB"));
+  await user.click(screen.getByText("Click Me"));
+  await user.click(screen.getByText("Copy link"));
+  expect(await navigator.clipboard.readText()).toBe(location.origin + "/colors/?a=1#000000");
+  expect(location.hash).toBe("#00AbCd");
+  expect(screen.getByText("Link copied")).toBeTruthy();
+  await user.click(screen.getByText("Back"));
+  expect(screen.getByText("rgb(0 171 205)")).toBeTruthy();
+});
+
+it("selects the shared URL when clipboard access fails", async () => {
+  const user = userEvent.setup();
+  vi.spyOn(navigator.clipboard, "writeText").mockRejectedValue(new Error("denied"));
+  history.replaceState(null, "", "/#123456");
+  render(<App />);
+  await user.click(screen.getByText("Copy link"));
+  const input = screen.getByLabelText<HTMLInputElement>("Color link");
+  expect(input.value.slice(input.selectionStart!, input.selectionEnd!)).toBe(location.href);
+});
