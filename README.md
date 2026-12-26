@@ -4,7 +4,7 @@ Try it at [random-colors.andrewusher.dev](https://random-colors.andrewusher.dev/
 
 Open the page and you'll get a random background color. Choose **HEX**, **RGB**, or **HSL** below the color code to change its CSS format without changing the background or adding a hunt roll. Use the arrow keys while the selector has focus. The generator starts in HEX and remembers your choice across rolls and, when local storage is available, across visits. Click **Click Me** or press Space to try another color.
 
-To try a custom color outside Rainbow Hunt, enter three or six hex digits in **Custom hex color** and press Enter or **Apply**. The leading `#` is optional. For example, `369` expands to `#336699`. Your selected output format stays the same.
+Outside Rainbow Hunt, paste a HEX, RGB, or HSL value into **Custom color** and press Enter or **Apply**. For example, `369`, `#336699`, `rgb(51 102 153)`, and `hsl(210 50% 40%)` all give the same background. HEX accepts three or six digits with an optional `#`. RGB and HSL accept spaces or commas between components. Your selected output format stays the same.
 
 Press **C** or use the copy button to copy the displayed value, such as `#336699`, `rgb(51 102 153)`, or `hsl(210 50% 40%)`. A checkmark confirms success. If clipboard access fails, the page selects the code so you can copy it manually. Copying never changes the color or adds a roll.
 

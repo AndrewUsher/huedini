@@ -32,9 +32,56 @@ export function formatColor(hex: string, format: Format) {
   return `hsl(${round(hue)} ${round(saturation)}% ${round((100 * sum) / 510)}%)`;
 }
 
-export function parseHex(input: string) {
+function parseHex(input: string) {
   const match = /^#?([a-f0-9]{3}|[a-f0-9]{6})$/i.exec(input.trim());
   if (!match) return null;
   const digits = match[1].toLowerCase();
   return "#" + (digits.length === 3 ? digits.replace(/./g, "$&$&") : digits);
+}
+
+function toHex(channels: number[]) {
+  return "#" + channels.map((value) => Math.round(value).toString(16).padStart(2, "0")).join("");
+}
+
+function parseComponent(token: string, unit: string, max?: number) {
+  if (!token.endsWith(unit)) return NaN;
+  const digits = token.slice(0, token.length - unit.length);
+  if (!/^[+-]?(?:\d*\.)?\d+$/.test(digits)) return NaN;
+  const value = Number(digits);
+  if (max !== undefined && (value < 0 || value > max)) return NaN;
+  return value;
+}
+
+export function parseColor(input: string) {
+  const text = input.trim().toLowerCase();
+  const match = /^(rgb|hsl)\((.*)\)$/.exec(text);
+  if (!match) return parseHex(text);
+
+  const body = match[2].trim();
+  const comma = body.includes(",");
+  const parts = comma ? body.split(",").map((part) => part.trim()) : body.split(/\s+/);
+  if (parts.length !== 3) return null;
+
+  if (match[1] === "rgb") {
+    const rgb = parts.map((part) => {
+      if (part.endsWith("%")) return (parseComponent(part, "%", 100) * 255) / 100;
+      return parseComponent(part, "", 255);
+    });
+    if (comma && parts.some((part) => part.endsWith("%") !== parts[0].endsWith("%"))) return null;
+    return rgb.every(Number.isFinite) ? toHex(rgb) : null;
+  }
+
+  const hue = parseComponent(parts[0], parts[0].endsWith("deg") ? "deg" : "");
+  const saturation = parseComponent(parts[1], "%", 100) / 100;
+  const lightness = parseComponent(parts[2], "%", 100) / 100;
+  if (![hue, saturation, lightness].every(Number.isFinite)) return null;
+
+  // HSL to sRGB, with the three channels offset by a third of a turn.
+  const amplitude = saturation * Math.min(lightness, 1 - lightness);
+  return toHex(
+    [0, 8, 4].map((offset) => {
+      const k = (offset + ((hue % 360) + 360) / 30) % 12;
+      return 255 * (lightness - amplitude * Math.max(-1, Math.min(k - 3, 9 - k, 1)));
+    }),
+  );
 }
