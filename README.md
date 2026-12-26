@@ -16,6 +16,8 @@ Choose **Copy link** to share the current color in any display format. Opening a
 
 The C shortcut skips editable fields and ignores modifier keys and held-key repeats. Ctrl+C and Cmd+C still copy your selection.
 
+Open **Preview gradient** to blend the current color with a second color. Adjust the angle, then select and copy the CSS declaration below the preview. Closing the panel keeps your current color and history intact.
+
 ## Rainbow Hunt
 
 Select **Start Rainbow Hunt** to collect seven stripes. Only new rolls during a hunt count. The first matching color fills each stripe. Duplicates and misses still add to your roll count.

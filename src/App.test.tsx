@@ -494,3 +494,27 @@ it("centers the scale on the selected tint or shade and follows history", async 
   await user.click(screen.getByRole("button", { name: "Back" }));
   expect(screen.getByText("Base #ff3333")).toBeTruthy();
 });
+
+it("exports the live gradient without changing the current color or history", async () => {
+  const user = userEvent.setup();
+  history.replaceState(null, "", "/#336699");
+  render(<App />);
+  const toggle = screen.getByText("Preview gradient");
+  await user.click(toggle);
+  const preview = screen.getByRole("img", { name: /Gradient from/ });
+  function checkGradient(angle: number, end: string) {
+    const gradient = `linear-gradient(${angle}deg, #336699, ${end})`;
+    const exported = document.createElement("div");
+    exported.style.cssText = screen.getByText(`background-image: ${gradient};`).textContent!;
+    expect(exported.style.backgroundImage).toBeTruthy();
+    expect(preview.style.backgroundImage).toBe(exported.style.backgroundImage);
+  }
+  checkGradient(135, "#ffffff");
+  fireEvent.input(screen.getByLabelText("Second color"), { target: { value: "#ffcc00" } });
+  checkGradient(135, "#ffcc00");
+  fireEvent.input(screen.getByRole("slider", { name: "Angle" }), { target: { value: "0" } });
+  checkGradient(0, "#ffcc00");
+  await user.click(toggle);
+  expect(screen.getByText("#336699")).toBeTruthy();
+  expect(screen.getByRole<HTMLButtonElement>("button", { name: "Back" }).disabled).toBe(true);
+});
