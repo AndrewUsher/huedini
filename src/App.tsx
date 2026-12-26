@@ -36,7 +36,7 @@ function huntTextColor(hex: string) {
 export function App() {
   const copyButton = useRef<HTMLButtonElement>(null);
   const [{ colors, index }, setHistory] = useState(() => ({
-    colors: [randomColor()],
+    colors: [/^#[0-9a-f]{6}$/i.test(location.hash) ? location.hash.toLowerCase() : randomColor()],
     index: 0,
   }));
   const color = colors[index];
