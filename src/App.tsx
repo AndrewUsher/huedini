@@ -1,3 +1,4 @@
+import { CustomColor } from "./CustomColor";
 import { ColorCode } from "./ColorCode";
 import { reduceHunt, restoreHunt, saveHunt } from "./hunt";
 import { RainbowHunt } from "./RainbowHunt";
@@ -115,6 +116,7 @@ export function App() {
       </p>
       <ColorCode key={color + format} color={color} format={format} buttonRef={copyButton} />
       <FormatSelector format={format} onChange={changeFormat} />
+      {!hunt.active && <CustomColor onApply={setColor} />}
       <RainbowHunt
         hunt={hunt}
         dispatch={dispatch}

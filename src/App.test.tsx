@@ -198,3 +198,41 @@ it.each(["success", "failure"])("ignores late copy %s after changing format", as
   expect(screen.queryByText(/^(Copied|Copy failed)/)).toBeNull();
   expect(window.getSelection()?.toString()).toBe("");
 });
+
+it("keeps edits local until a valid hex submission and leaves shortcuts alone", async () => {
+  const user = userEvent.setup();
+  const write = vi.spyOn(navigator.clipboard, "writeText");
+  vi.spyOn(Math, "random").mockReturnValueOnce(0).mockReturnValue(0.5);
+  render(<App />);
+  const field = screen.getByRole("textbox", { name: "Custom hex color" });
+  const main = screen.getByRole("main");
+  const original = main.style.backgroundColor;
+  await user.type(field, "c c{Enter}");
+  expect(write).not.toHaveBeenCalled();
+  expect(main.style.backgroundColor).toBe(original);
+  expect(screen.getByText("#000000")).toBeTruthy();
+  expect(screen.getByRole("alert").textContent).toContain("3 or 6 hex digits");
+  await user.clear(field);
+  await user.paste("#3C9");
+  expect(screen.queryByRole("alert")).toBeNull();
+  expect(main.style.backgroundColor).toBe(original);
+  await user.keyboard("{Enter}");
+  expect(screen.getByText("#33cc99")).toBeTruthy();
+  expect(main.style.backgroundColor).toBe("rgb(51, 204, 153)");
+  await user.click(screen.getByText("Click Me"));
+  expect(screen.getByText("#800000")).toBeTruthy();
+});
+
+it("copies a custom color in the selected format and starts a hunt with zero rolls", async () => {
+  const user = userEvent.setup();
+  const write = vi.spyOn(navigator.clipboard, "writeText");
+  render(<App />);
+  await user.click(screen.getByText("RGB"));
+  await user.type(screen.getByRole("textbox"), "336699");
+  await user.click(screen.getByRole("button", { name: "Apply" }));
+  await user.click(screen.getByRole("button", { name: "Copy rgb code" }));
+  expect(write).toHaveBeenCalledWith("rgb(51 102 153)");
+  await user.click(screen.getByText("Start Rainbow Hunt"));
+  expect(screen.queryByRole("textbox")).toBeNull();
+  expect(screen.getByText("0 rolls")).toBeTruthy();
+});

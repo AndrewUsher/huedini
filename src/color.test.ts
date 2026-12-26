@@ -1,5 +1,5 @@
 import { it, expect } from "vitest";
-import { formatColor } from "./color";
+import { formatColor, parseHex } from "./color";
 
 it.each([
   ["#000000", "0 0 0", "0 0% 0%"],
@@ -16,3 +16,17 @@ it.each([
   expect(formatColor(hex, "rgb")).toBe(`rgb(${rgb})`);
   expect(formatColor(hex, "hsl")).toBe(`hsl(${hsl})`);
 });
+
+it.each([
+  [" #aBc ", "#aabbcc"],
+  ["00F", "#0000ff"],
+  ["#00AaCC", "#00aacc"],
+  ["123456", "#123456"],
+])("normalizes %s", (input, expected) => {
+  expect(parseHex(input)).toBe(expected);
+});
+
+it.each(["", "#", "##abc", "abcd", "#12345", "12345678", "12 3456", "xyz"])(
+  "rejects invalid hex input %j",
+  (input) => expect(parseHex(input)).toBeNull(),
+);
