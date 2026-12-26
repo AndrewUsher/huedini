@@ -1,5 +1,5 @@
 import { it, expect } from "vitest";
-import { formatColor, parseHex } from "./color";
+import { formatColor, parseColor } from "./color";
 
 it.each([
   ["#000000", "0 0 0", "0 0% 0%"],
@@ -15,6 +15,8 @@ it.each([
   expect(formatColor(hex, "hex")).toBe(hex);
   expect(formatColor(hex, "rgb")).toBe(`rgb(${rgb})`);
   expect(formatColor(hex, "hsl")).toBe(`hsl(${hsl})`);
+  expect(parseColor(formatColor(hex, "rgb"))).toBe(hex);
+  expect(parseColor(formatColor(hex, "hsl"))).toBe(hex);
 });
 
 it.each([
@@ -23,10 +25,29 @@ it.each([
   ["#00AaCC", "#00aacc"],
   ["123456", "#123456"],
 ])("normalizes %s", (input, expected) => {
-  expect(parseHex(input)).toBe(expected);
+  expect(parseColor(input)).toBe(expected);
 });
 
 it.each(["", "#", "##abc", "abcd", "#12345", "12345678", "12 3456", "xyz"])(
   "rejects invalid hex input %j",
-  (input) => expect(parseHex(input)).toBeNull(),
+  (input) => expect(parseColor(input)).toBeNull(),
 );
+
+it.each([
+  [" RGB(51, 102, 153) ", "#336699"],
+  ["rgb(100% 50% 0%)", "#ff8000"],
+  ["hsl(-150deg, 50%, 40%)", "#336699"],
+  ["HSL(480 100% 50%)", "#00ff00"],
+])("accepts %s", (input, hex) => expect(parseColor(input)).toBe(hex));
+
+it.each([
+  "rgb(256 0 0)",
+  "rgb(1, , 3)",
+  "rgb(-1 0 0)",
+  "rgb(10 20, 30)",
+  "rgb(1 2 3 / .5)",
+  "hsl(0 50 50)",
+  "hsl(0 101% 0%)",
+  "hsl(0 -1% 50%)",
+  "hsl(blue 50% 50%)",
+])("rejects malformed or out-of-range %s", (input) => expect(parseColor(input)).toBeNull());

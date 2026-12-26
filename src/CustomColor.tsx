@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { parseHex } from "./color";
+import { parseColor } from "./color";
 
 export function CustomColor({ onApply }: { onApply: (color: string) => void }) {
   const [draft, setDraft] = useState("");
@@ -10,7 +10,7 @@ export function CustomColor({ onApply }: { onApply: (color: string) => void }) {
       className="mx-auto mt-4 max-w-[26rem] rounded-xl bg-[#141528] p-3 text-left text-white"
       onSubmit={(event) => {
         event.preventDefault();
-        const color = parseHex(draft);
+        const color = parseColor(draft);
         if (!color) {
           setInvalid(true);
           return;
@@ -19,19 +19,19 @@ export function CustomColor({ onApply }: { onApply: (color: string) => void }) {
         onApply(color);
       }}
     >
-      <label htmlFor="custom-hex" className="block mb-2 font-medium">
-        Custom hex color
+      <label htmlFor="custom-color" className="block mb-2 font-medium">
+        Custom color (HEX, RGB, HSL)
       </label>
       <div className="flex gap-2">
         <input
-          id="custom-hex"
+          id="custom-color"
           className="min-w-0 flex-1 rounded-lg border border-white/60 px-3 outline-offset-2"
           placeholder="#336699"
           autoComplete="off"
           spellCheck={false}
           value={draft}
           aria-invalid={invalid}
-          aria-describedby={invalid ? "hex-error" : undefined}
+          aria-describedby={invalid ? "color-error" : undefined}
           onChange={(event) => {
             setDraft(event.target.value);
             setInvalid(false);
@@ -45,8 +45,8 @@ export function CustomColor({ onApply }: { onApply: (color: string) => void }) {
         </button>
       </div>
       {invalid && (
-        <p id="hex-error" role="alert" className="mt-2 text-sm">
-          Enter 3 or 6 hex digits (0–9, A–F), with or without #. Try #369 or 336699.
+        <p id="color-error" role="alert" className="mt-2 text-sm">
+          Enter 3 or 6 hex digits with or without #, or try rgb(51 102 153) or hsl(210 50% 40%).
         </p>
       )}
     </form>

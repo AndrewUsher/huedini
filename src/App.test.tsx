@@ -204,7 +204,7 @@ it("keeps edits local until a valid hex submission and leaves shortcuts alone", 
   const write = vi.spyOn(navigator.clipboard, "writeText");
   vi.spyOn(Math, "random").mockReturnValueOnce(0).mockReturnValue(0.5);
   render(<App />);
-  const field = screen.getByRole("textbox", { name: "Custom hex color" });
+  const field = screen.getByRole("textbox", { name: /Custom color/ });
   const main = screen.getByRole("main");
   const original = main.style.backgroundColor;
   await user.type(field, "c c{Enter}");
@@ -236,3 +236,16 @@ it("copies a custom color in the selected format and starts a hunt with zero rol
   expect(screen.queryByRole("textbox")).toBeNull();
   expect(screen.getByText("0 rolls")).toBeTruthy();
 });
+
+it.each(["rgb(51 102 153)", "hsl(210 50% 40%)"])(
+  "applies pasted %s while displaying HEX",
+  async (input) => {
+    const user = userEvent.setup();
+    render(<App />);
+    await user.click(screen.getByRole("textbox"));
+    await user.paste(input);
+    await user.keyboard("{Enter}");
+    expect(screen.getByText("#336699")).toBeTruthy();
+    expect(screen.getByRole("main").style.backgroundColor).toBe("rgb(51, 102, 153)");
+  },
+);
