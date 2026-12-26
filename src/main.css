@@ -4,3 +4,29 @@
 @theme {
   --font-sans: "Montserrat", sans-serif;
 }
+
+@custom-variant compact {
+  @media (max-height: 950px), (max-width: 640px) {
+    @slot;
+  }
+}
+
+@custom-variant narrow (@media (max-width: 420px));
+
+@keyframes draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes fall {
+  from {
+    top: -5%;
+  }
+  to {
+    top: 105%;
+    transform: rotate(540deg);
+  }
+}
