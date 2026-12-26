@@ -3,7 +3,7 @@ import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event";
 import { afterEach, expect, it, vi } from "vitest";
 import { App } from "./App";
-import { HexCode } from "./HexCode";
+import { ColorCode } from "./ColorCode";
 
 afterEach(() => {
   cleanup();
@@ -20,7 +20,7 @@ it("copies the full code and restarts the two-second confirmation", async () => 
   vi.useFakeTimers();
   userEvent.setup();
   const write = vi.spyOn(navigator.clipboard, "writeText");
-  render(<HexCode color="#00abcd" />);
+  render(<ColorCode format="hex" color="#00abcd" />);
   for (let i = 1; i <= 2; i++) {
     await act(async () => {
       fireEvent.click(copyButton());
@@ -122,8 +122,79 @@ it("leaves modified, repeated, composing and editable keystrokes alone", () => {
   for (const flag of ["ctrlKey", "metaKey", "shiftKey", "altKey", "repeat", "isComposing"]) {
     expect(fireEvent.keyDown(document.body, { key: "c", [flag]: true })).toBe(true);
   }
-  for (const field of document.querySelectorAll("input,textarea,select,[contenteditable]")) {
+  for (const field of document.querySelectorAll(
+    'input:not([type="radio"]),textarea,select,[contenteditable]',
+  )) {
     fireEvent.keyDown(field, { key: "c" });
   }
   expect(write).not.toHaveBeenCalled();
+});
+
+it("changes and copies formats by keyboard without rolling during a hunt", async () => {
+  const user = userEvent.setup();
+  const write = vi.spyOn(navigator.clipboard, "writeText");
+  vi.spyOn(Math, "random").mockReturnValue(0x336699 / 0x1000000);
+  render(<App />);
+  await user.click(screen.getByText("Start Rainbow Hunt"));
+  const main = screen.getByRole("main");
+  const background = main.style.backgroundColor;
+  copyButton().focus();
+  await user.tab();
+  expect(document.activeElement).toBe(screen.getByRole("radio", { name: "HEX" }));
+  await user.keyboard("{ArrowRight} c");
+  expect(write).toHaveBeenLastCalledWith("rgb(51 102 153)");
+  expect(screen.getByText("Copied rgb(51 102 153)")).toBeTruthy();
+  await user.keyboard("{ArrowRight}");
+  expect(screen.queryByText(/^Copied/)).toBeNull();
+  await user.click(screen.getByRole("button", { name: "Copy hsl code" }));
+  expect(write).toHaveBeenLastCalledWith("hsl(210 50% 40%)");
+  expect(main.style.backgroundColor).toBe(background);
+  expect(screen.getByText("0 rolls")).toBeTruthy();
+});
+
+it("keeps the format across rolls and remounts", async () => {
+  const user = userEvent.setup();
+  vi.spyOn(Math, "random").mockReturnValueOnce(0).mockReturnValue(0.5);
+  const view = render(<App />);
+  await user.click(screen.getByText("RGB"));
+  expect(screen.getByText("rgb(0 0 0)")).toBeTruthy();
+  await user.click(screen.getByText("Click Me"));
+  expect(screen.getByText("rgb(128 0 0)")).toBeTruthy();
+  view.unmount();
+  render(<App />);
+  expect(screen.getByText("rgb(128 0 0)")).toBeTruthy();
+});
+
+it("falls back to hex for invalid preferences and works without storage", async () => {
+  const user = userEvent.setup();
+  localStorage.setItem("color-format", "invalid");
+  const view = render(<App />);
+  expect(copyButton()).toBeTruthy();
+  view.unmount();
+  const blocked = () => {
+    throw new Error("blocked");
+  };
+  vi.spyOn(Storage.prototype, "getItem").mockImplementation(blocked);
+  vi.spyOn(Storage.prototype, "setItem").mockImplementation(blocked);
+  render(<App />);
+  expect(copyButton()).toBeTruthy();
+  await user.click(screen.getByText("HSL"));
+  expect(screen.getByText(/^hsl\(/)).toBeTruthy();
+});
+
+it.each(["success", "failure"])("ignores late copy %s after changing format", async (outcome) => {
+  const user = userEvent.setup();
+  let finish!: () => void;
+  vi.spyOn(navigator.clipboard, "writeText").mockImplementationOnce(
+    () =>
+      new Promise<void>((resolve, reject) => {
+        finish = outcome === "success" ? resolve : reject;
+      }),
+  );
+  render(<App />);
+  await user.click(copyButton());
+  await user.click(screen.getByText("RGB"));
+  await act(async () => finish());
+  expect(screen.queryByText(/^(Copied|Copy failed)/)).toBeNull();
+  expect(window.getSelection()?.toString()).toBe("");
 });

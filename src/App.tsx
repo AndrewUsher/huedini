@@ -1,7 +1,18 @@
-import { HexCode } from "./HexCode";
+import { ColorCode } from "./ColorCode";
 import { reduceHunt, restoreHunt, saveHunt } from "./hunt";
 import { RainbowHunt } from "./RainbowHunt";
 import { useEffect, useState, useReducer, useRef } from "react";
+import { channels, formats, type Format } from "./color";
+import { FormatSelector } from "./FormatSelector";
+
+function restoreFormat(): Format {
+  try {
+    const saved = localStorage.getItem("color-format");
+    return formats.find((option) => option === saved) ?? "hex";
+  } catch {
+    return "hex";
+  }
+}
 
 function randomColor() {
   return (
@@ -13,8 +24,8 @@ function randomColor() {
 }
 
 function huntTextColor(hex: string) {
-  const [r, g, b] = [1, 3, 5].map((i) => {
-    const value = parseInt(hex.slice(i, i + 2), 16) / 255;
+  const [r, g, b] = channels(hex).map((channel) => {
+    const value = channel / 255;
     return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
   });
   return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.179 ? "black" : "white";
@@ -23,6 +34,16 @@ function huntTextColor(hex: string) {
 export function App() {
   const copyButton = useRef<HTMLButtonElement>(null);
   const [color, setColor] = useState(randomColor);
+
+  const [format, setFormat] = useState(restoreFormat);
+  function changeFormat(next: Format) {
+    setFormat(next);
+    try {
+      localStorage.setItem("color-format", next);
+    } catch {
+      // Keep the choice in memory when storage is unavailable.
+    }
+  }
 
   const [hunt, dispatch] = useReducer(reduceHunt, undefined, restoreHunt);
   const button = useRef<HTMLButtonElement>(null);
@@ -49,7 +70,9 @@ export function App() {
         const target = event.target;
         if (
           target instanceof Element &&
-          (target.closest('input, textarea, select, [role="textbox"], [contenteditable]') ||
+          (target.closest(
+            'input:not([type="radio"]), textarea, select, [role="textbox"], [contenteditable]',
+          ) ||
             (target instanceof HTMLElement && target.isContentEditable))
         )
           return;
@@ -90,7 +113,8 @@ export function App() {
       <p className="mb-[3em] compact:group-data-[playing=true]:mb-4 text-2xl">
         Press Space to generate or C to copy
       </p>
-      <HexCode key={color} color={color} buttonRef={copyButton} />
+      <ColorCode key={color + format} color={color} format={format} buttonRef={copyButton} />
+      <FormatSelector format={format} onChange={changeFormat} />
       <RainbowHunt
         hunt={hunt}
         dispatch={dispatch}
