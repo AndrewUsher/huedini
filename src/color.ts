@@ -31,3 +31,10 @@ export function formatColor(hex: string, format: Format) {
   const saturation = delta ? (100 * delta) / Math.min(sum, 510 - sum) : 0;
   return `hsl(${round(hue)} ${round(saturation)}% ${round((100 * sum) / 510)}%)`;
 }
+
+export function parseHex(input: string) {
+  const match = /^#?([a-f0-9]{3}|[a-f0-9]{6})$/i.exec(input.trim());
+  if (!match) return null;
+  const digits = match[1].toLowerCase();
+  return "#" + (digits.length === 3 ? digits.replace(/./g, "$&$&") : digits);
+}
