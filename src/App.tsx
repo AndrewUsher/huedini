@@ -25,12 +25,15 @@ function randomColor() {
   );
 }
 
-function huntTextColor(hex: string) {
+function textColor(hex: string) {
   const [r, g, b] = channels(hex).map((channel) => {
     const value = channel / 255;
     return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
   });
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.179 ? "black" : "white";
+  const luminance = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  const blackContrast = (luminance + 0.05) / 0.05;
+  const whiteContrast = 1.05 / (luminance + 0.05);
+  return blackContrast > whiteContrast ? "black" : "white";
 }
 
 export function App() {
@@ -109,8 +112,8 @@ export function App() {
   return (
     <main
       data-playing={hunt.active}
-      style={{ backgroundColor: color, color: hunt.active ? huntTextColor(color) : undefined }}
-      className="group min-h-dvh compact:data-[playing=true]:pt-4 [&_button:focus-visible]:outline-3 [&_button:focus-visible]:outline-white [&_button:focus-visible]:shadow-[0_0_0_6px_#141528] px-4 pt-9 text-center text-[#eee] motion-safe:transition-colors motion-safe:duration-750"
+      style={{ backgroundColor: color, color: textColor(color) }}
+      className="group min-h-dvh compact:data-[playing=true]:pt-4 [&_button:focus-visible]:outline-3 [&_button:focus-visible]:outline-white [&_button:focus-visible]:shadow-[0_0_0_6px_#141528] px-4 pt-9 text-center motion-safe:transition-colors motion-safe:duration-750"
     >
       <h1 className="mb-[2em] compact:group-data-[playing=true]:mb-4 narrow:group-data-[playing=true]:text-[1.65rem] text-4xl sm:text-[2.7rem]">
         Random Color Generator
@@ -119,7 +122,7 @@ export function App() {
         type="button"
         ref={button}
         onClick={roll}
-        className="mb-3 h-[2em] w-full cursor-pointer rounded-md bg-black/30 group-data-[playing=true]:bg-[#141528cc] group-data-[playing=true]:text-white group-data-[playing=true]:hover:bg-[#141528] text-[1.6rem] hover:bg-black/80 motion-safe:transition-colors motion-safe:duration-600 sm:w-[30%]"
+        className="mb-3 h-[2em] w-full cursor-pointer rounded-md bg-[#141528] text-white text-[1.6rem] hover:bg-black motion-safe:transition-colors motion-safe:duration-600 sm:w-[30%]"
       >
         Click Me
       </button>
