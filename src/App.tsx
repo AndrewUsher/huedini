@@ -1,3 +1,4 @@
+import { Favorites } from "./Favorites";
 import { CustomColor } from "./CustomColor";
 import { ColorCode } from "./ColorCode";
 import { reduceHunt, restoreHunt, saveHunt } from "./hunt";
@@ -143,6 +144,7 @@ export function App() {
           );
         })}
       </div>
+      <Favorites color={color} onSelect={addColor} />
       {!hunt.active && <CustomColor onApply={addColor} />}
       <RainbowHunt
         hunt={hunt}
