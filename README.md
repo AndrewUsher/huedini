@@ -6,7 +6,7 @@ Open the page and you'll get a random background color. Its six-digit hex code a
 
 Press **C** or use **Copy hex code** beside the color to copy all six digits and the leading `#`. A checkmark confirms success. If clipboard access fails, the page selects the code so you can copy it manually. Copying never changes the color or adds a roll.
 
-Use the **C shortcut** toggle below the code to turn the shortcut off or back on. Your browser remembers this setting when local storage is available. Ctrl+C and Cmd+C still copy your selection.
+The C shortcut skips editable fields and ignores modifier keys and held-key repeats. Ctrl+C and Cmd+C still copy your selection.
 
 ## Rainbow Hunt
 
