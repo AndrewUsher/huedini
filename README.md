@@ -1,5 +1,7 @@
 # Random Color Generator
 
+Try it at [random-colors.andrewusher.dev](https://random-colors.andrewusher.dev/).
+
 Open the page and you'll get a random background color. Its six-digit hex code appears below the button. Click **Click Me** or press Space to try another color.
 
 ## Rainbow Hunt
