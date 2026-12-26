@@ -20,29 +20,8 @@ function huntTextColor(hex: string) {
   return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.179 ? "black" : "white";
 }
 
-const shortcutKey = "copyShortcutEnabled";
-
-function loadShortcut() {
-  try {
-    return localStorage.getItem(shortcutKey) !== "false";
-  } catch {
-    return true;
-  }
-}
-
 export function App() {
-  const [shortcut, setShortcut] = useState(loadShortcut);
   const copyButton = useRef<HTMLButtonElement>(null);
-
-  function toggleShortcut() {
-    setShortcut(!shortcut);
-    try {
-      localStorage.setItem(shortcutKey, String(!shortcut));
-    } catch {
-      // Keep the setting for this page when storage is unavailable.
-    }
-  }
-
   const [color, setColor] = useState(randomColor);
 
   const [hunt, dispatch] = useReducer(reduceHunt, undefined, restoreHunt);
@@ -66,7 +45,7 @@ export function App() {
       )
         return;
 
-      if (shortcut && event.key.toLowerCase() === "c" && !event.shiftKey && !event.repeat) {
+      if (event.key.toLowerCase() === "c" && !event.shiftKey && !event.repeat) {
         const target = event.target;
         if (
           target instanceof Element &&
@@ -89,7 +68,7 @@ export function App() {
     }
     window.addEventListener("keydown", handleKey);
     return () => window.removeEventListener("keydown", handleKey);
-  }, [shortcut]);
+  }, []);
 
   return (
     <main
@@ -109,17 +88,9 @@ export function App() {
         Click Me
       </button>
       <p className="mb-[3em] compact:group-data-[playing=true]:mb-4 text-2xl">
-        {shortcut ? "Press Space to generate or C to copy" : "Press Space to generate"}
+        Press Space to generate or C to copy
       </p>
-      <HexCode key={color} color={color} buttonRef={copyButton} shortcut={shortcut} />
-      <button
-        type="button"
-        aria-pressed={shortcut}
-        onClick={toggleShortcut}
-        className="mt-2 rounded-lg bg-[#141528] px-3 py-2 text-sm text-white cursor-pointer hover:bg-[#30324c]"
-      >
-        C shortcut <span aria-hidden="true">· {shortcut ? "On" : "Off"}</span>
-      </button>
+      <HexCode key={color} color={color} buttonRef={copyButton} />
       <RainbowHunt
         hunt={hunt}
         dispatch={dispatch}

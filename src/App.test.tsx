@@ -94,6 +94,7 @@ it("copies the latest color globally without moving focus or adding a hunt roll"
   const write = vi.spyOn(navigator.clipboard, "writeText");
   vi.spyOn(Math, "random").mockReturnValueOnce(0).mockReturnValue(0.5);
   render(<App />);
+  expect(copyButton().getAttribute("aria-keyshortcuts")).toBe("C");
   await user.keyboard("c");
   expect(write).toHaveBeenCalledWith("#000000");
   await user.keyboard(" ");
@@ -125,21 +126,4 @@ it("leaves modified, repeated, composing and editable keystrokes alone", () => {
     fireEvent.keyDown(field, { key: "c" });
   }
   expect(write).not.toHaveBeenCalled();
-});
-
-it("remembers disabling C while keeping the copy button usable", async () => {
-  const user = userEvent.setup();
-  const write = vi.spyOn(navigator.clipboard, "writeText");
-  const view = render(<App />);
-  await user.click(screen.getByRole("button", { name: "C shortcut", pressed: true }));
-  view.unmount();
-  render(<App />);
-  expect(copyButton().hasAttribute("aria-keyshortcuts")).toBe(false);
-  expect(screen.getByText("Press Space to generate")).toBeTruthy();
-  await user.keyboard("c");
-  expect(write).not.toHaveBeenCalled();
-  await user.click(copyButton());
-  await user.click(screen.getByRole("button", { name: "C shortcut", pressed: false }));
-  await user.keyboard("c");
-  expect(write).toHaveBeenCalledTimes(2);
 });
