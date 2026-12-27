@@ -1,3 +1,4 @@
+import { GuessTheHex } from "./GuessTheHex";
 import { PixelPet } from "./PixelPet";
 import { paintName } from "./paintName";
 import { Slideshow } from "./Slideshow";
@@ -55,6 +56,7 @@ export function App() {
   const button = useRef<HTMLButtonElement>(null);
   useEffect(() => saveHunt(hunt), [hunt]);
 
+  const [guessing, setGuessing] = useState(false);
   const [limits, setLimits] = useState(unrestricted);
   const error = rangeError(limits);
 
@@ -65,6 +67,7 @@ export function App() {
   }
 
   useEffect(() => {
+    if (guessing) return;
     function handleKey(event: KeyboardEvent) {
       if (
         event.isComposing ||
@@ -100,7 +103,9 @@ export function App() {
     }
     window.addEventListener("keydown", handleKey);
     return () => window.removeEventListener("keydown", handleKey);
-  }, []);
+  }, [guessing]);
+
+  if (guessing) return <GuessTheHex onExit={() => setGuessing(false)} />;
 
   return (
     <main
@@ -158,6 +163,15 @@ export function App() {
       <ContrastChecker background={color} />
       <GradientPreview color={color} />
       <WallpaperDownload color={color} />
+      {!hunt.active && (
+        <button
+          type="button"
+          onClick={() => setGuessing(true)}
+          className="mt-5 min-h-11 cursor-pointer rounded-full bg-[#141528] px-5 text-white hover:bg-black"
+        >
+          Start Guess the Hex
+        </button>
+      )}
       <RainbowHunt
         hunt={hunt}
         dispatch={dispatch}

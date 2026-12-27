@@ -711,3 +711,41 @@ it("restores the pixel pet when revisiting a color", async () => {
   await user.click(screen.getByText("Back"));
   expect(paths()).toEqual(pet);
 });
+
+it("locks each hex guess, scores five rounds and resets on replay", () => {
+  history.replaceState(null, "", "/#123456");
+  vi.spyOn(Math, "random").mockReturnValue(0.5);
+  render(<App />);
+  fireEvent.click(screen.getByText("Start Guess the Hex"));
+  expect(screen.queryByRole("button", { name: /Copy/ })).toBeNull();
+  expect(fireEvent.keyDown(document.body, { key: "c" })).toBe(true);
+  expect(fireEvent.keyDown(document.body, { key: " " })).toBe(true);
+  for (let game = 0; game < 2; game++) {
+    for (let round = 1; round <= 5; round++) {
+      expect(screen.getByText(`Round ${round} of 5`)).toBeTruthy();
+      expect(screen.getByRole("status").textContent).toBe("");
+      const choices = screen.getAllByRole<HTMLButtonElement>("button", { name: /^#[0-9a-f]{6}$/ });
+      expect(choices).toHaveLength(3);
+      expect(new Set(choices.map((choice) => choice.textContent)).size).toBe(3);
+      const matches = choices.filter((choice) => {
+        const sample = document.createElement("div");
+        sample.style.backgroundColor = choice.textContent!;
+        return sample.style.backgroundColor === screen.getByRole("main").style.backgroundColor;
+      });
+      expect(matches).toHaveLength(1);
+      const correct = game === 0 && round <= 3;
+      fireEvent.click(correct ? matches[0] : choices.find((choice) => choice !== matches[0])!);
+      expect(choices.every((choice) => choice.disabled)).toBe(true);
+      fireEvent.click(matches[0]);
+      expect(screen.getByRole("status").textContent).toContain(
+        `${correct ? "Correct!" : "Incorrect."} The answer is ${matches[0].textContent}.`,
+      );
+      if (round < 5) fireEvent.click(screen.getByText("Next round"));
+    }
+    expect(screen.getByText(`Final score ${game === 0 ? 3 : 0} of 5`)).toBeTruthy();
+    if (game === 0) fireEvent.click(screen.getByText("Play again"));
+  }
+  fireEvent.click(screen.getByText("Exit"));
+  expect(screen.getByText("#123456")).toBeTruthy();
+  expect(screen.getByText("Back").hasAttribute("disabled")).toBe(true);
+});

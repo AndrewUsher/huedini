@@ -8,7 +8,7 @@ Expand **Paint name** to see a playful caption for the current color. For exampl
 
 The **pixel pet** in the top-left corner changes with the current hex code. Its three pairs of digits choose the shape, eyes and accessory. Return to the same color to see the same pet.
 
-Choose **Start slideshow** to generate a color every 5, 10, 30, or 60 seconds using the current color range. Changing the interval restarts the countdown. Choose **Pause slideshow** to keep the current color. Hiding the tab or starting Rainbow Hunt stops playback until you start it again. With reduced motion enabled, colors change without fading.
+Choose **Start slideshow** to generate a color every 5, 10, 30, or 60 seconds using the current color range. Changing the interval restarts the countdown. Choose **Pause slideshow** to keep the current color. Hiding the tab or starting either game stops playback until you start it again. With reduced motion enabled, colors change without fading.
 
 Use **Back** and **Forward** to revisit the last 30 colors in this tab, including the current color and any custom colors you applied. Going back and generating or applying a color replaces the forward history. Browsing keeps your selected format and leaves Rainbow Hunt progress unchanged. Reloading starts a fresh history.
 
@@ -27,6 +27,10 @@ The C shortcut skips editable fields and ignores modifier keys and held-key repe
 Open **Download wallpaper** and choose **Portrait** (2304 × 4096 px) or **Landscape** (4096 × 2304 px). The PNG contains only the current color. Its filename includes the hex digits and dimensions, such as `336699-2304x4096.png`.
 
 Open **Preview gradient** to blend the current color with a second color. Adjust the angle, then copy the CSS declaration or download a portrait or landscape PNG. The gradient keeps the selected angle and scales to fill the chosen dimensions. Closing the panel keeps your current color and history intact.
+
+## Guess the Hex
+
+Choose **Start Guess the Hex** and pick the code that matches the background. Your first guess locks in each round and reveals the answer. After five rounds, see your score and choose **Play again** or **Exit**. The game uses the full color range and leaves your generator history unchanged.
 
 ## Rainbow Hunt
 
