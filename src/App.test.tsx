@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, expect, it, vi } from "vitest";
 import { App } from "./App";
@@ -535,7 +535,11 @@ it.each([
   render(<App />);
   fireEvent.click(screen.getByText("RGB"));
   fireEvent.click(screen.getByText("Download wallpaper"));
-  fireEvent.click(screen.getByRole("button", { name: `${orientation} ${width} × ${height} px` }));
+  fireEvent.click(
+    within(screen.getByRole("group", { name: "Solid PNG" })).getByRole("button", {
+      name: `${orientation} ${width} × ${height} px`,
+    }),
+  );
   expect(getContext.mock.contexts[0]).toMatchObject({ width, height });
   expect(context.fillStyle).toBe("#00abcd");
   expect(context.fillRect).toHaveBeenCalledWith(0, 0, width, height);
@@ -544,4 +548,34 @@ it.each([
     download: `00abcd-${width}x${height}.png`,
     href: "data:image/png;base64,AAAA",
   });
+});
+
+it("downloads the current gradient with CSS angles and both colors", () => {
+  const fill = { addColorStop: vi.fn() };
+  const context = { createLinearGradient: vi.fn(() => fill), fillRect: vi.fn(), fillStyle: "" };
+  vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(
+    context as unknown as CanvasRenderingContext2D,
+  );
+  vi.spyOn(HTMLCanvasElement.prototype, "toDataURL").mockReturnValue("data:image/png;base64,AAAA");
+  const click = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => {});
+  history.replaceState(null, "", "/#336699");
+  render(<App />);
+  fireEvent.click(screen.getByText("Preview gradient"));
+  fireEvent.input(screen.getByLabelText("Second color"), { target: { value: "#ffcc00" } });
+  fireEvent.input(screen.getByRole("slider", { name: "Angle" }), { target: { value: "45" } });
+  fireEvent.click(
+    within(screen.getByRole("group", { name: "Gradient PNG" })).getByRole("button", {
+      name: "Landscape 4096 × 2304 px",
+    }),
+  );
+  expect(context.createLinearGradient).toHaveBeenCalledWith(
+    ...[448, 2752, 3648, -448].map((n) => expect.closeTo(n)),
+  );
+  expect(fill.addColorStop.mock.calls).toEqual([
+    [0, "#336699"],
+    [1, "#ffcc00"],
+  ]);
+  expect(context.fillStyle).toBe(fill);
+  expect(context.fillRect).toHaveBeenCalledWith(0, 0, 4096, 2304);
+  expect(click.mock.contexts[0]).toMatchObject({ download: "336699-ffcc00-45deg-4096x2304.png" });
 });
