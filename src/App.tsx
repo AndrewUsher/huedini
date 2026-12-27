@@ -1,3 +1,4 @@
+import { paintName } from "./paintName";
 import { Slideshow } from "./Slideshow";
 import { ImagePicker } from "./ImagePicker";
 import { ColorPalette } from "./ColorPalette";
@@ -123,6 +124,12 @@ export function App() {
       </p>
       <ColorCode key={color + format} color={color} format={format} buttonRef={copyButton} />
       <FormatSelector format={format} onChange={changeFormat} />
+      <details className="mx-auto mt-2 w-fit">
+        <summary className="mx-auto w-fit cursor-pointer rounded-lg px-3 py-3 text-sm hover:bg-white/15">
+          Paint name
+        </summary>
+        <p className="text-xl italic">{paintName(color)}</p>
+      </details>
       <div role="group" aria-label="Color history" className="mx-auto mt-2 flex w-fit gap-2">
         {(["Back", "Forward"] as const).map((label, i) => {
           const target = index + (i === 0 ? -1 : 1);
