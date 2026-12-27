@@ -672,3 +672,24 @@ it("suspends automatic rolls for invalid limits and uses the corrected range", (
   act(() => vi.advanceTimersByTime(5000));
   expect(screen.getByText("#000000")).toBeTruthy();
 });
+
+it("keeps the optional paint name separate from the formatted code", async () => {
+  const user = userEvent.setup();
+  const write = vi.spyOn(navigator.clipboard, "writeText");
+  history.replaceState(null, "", "/#808080");
+  vi.spyOn(Math, "random").mockReturnValue(0);
+  render(<App />);
+  const toggle = screen.getByText("Paint name");
+  expect(toggle.closest("details")?.open).toBe(false);
+  await user.click(toggle);
+  const caption = screen.getByText("Slightly Damp Newspaper");
+  await user.click(screen.getByText("RGB"));
+  expect(caption.textContent).toBe("Slightly Damp Newspaper");
+  await user.click(screen.getByRole("button", { name: "Copy rgb code" }));
+  expect(write).toHaveBeenCalledWith("rgb(128 128 128)");
+  await user.click(screen.getByText("Click Me"));
+  expect(toggle.closest("details")?.open).toBe(true);
+  expect(caption.textContent).toBe("Midnight Newspaper");
+  await user.click(screen.getByText("Back"));
+  expect(caption.textContent).toBe("Slightly Damp Newspaper");
+});
