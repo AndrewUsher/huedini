@@ -17,7 +17,9 @@ export function colorMetrics(hex: string) {
       : max === g
         ? 2 + (b - r) / delta
         : 4 + (r - g) / delta;
-  return { sum: max + min, delta, hue: (sector * 60 + 360) % 360 };
+  const sum = max + min;
+  const saturation = delta ? (100 * delta) / Math.min(sum, 510 - sum) : 0;
+  return { sum, delta, hue: (sector * 60 + 360) % 360, saturation, lightness: (100 * sum) / 510 };
 }
 
 function round(value: number) {
@@ -27,9 +29,8 @@ function round(value: number) {
 export function formatColor(hex: string, format: Format) {
   if (format === "hex") return hex;
   if (format === "rgb") return `rgb(${channels(hex).join(" ")})`;
-  const { sum, delta, hue } = colorMetrics(hex);
-  const saturation = delta ? (100 * delta) / Math.min(sum, 510 - sum) : 0;
-  return `hsl(${round(hue)} ${round(saturation)}% ${round((100 * sum) / 510)}%)`;
+  const { hue, saturation, lightness } = colorMetrics(hex);
+  return `hsl(${round(hue)} ${round(saturation)}% ${round(lightness)}%)`;
 }
 
 function parseHex(input: string) {

@@ -807,3 +807,36 @@ it("replaces the last missing stripe with the victory message", () => {
   expect(screen.queryByText(/^Still needed/)).toBeNull();
   expect(screen.getByText("Rainbow Complete!")).toBeTruthy();
 });
+
+it("explains the last hunt roll without rounding misses into the eligible range", () => {
+  render(<App />);
+  const random = vi.spyOn(Math, "random");
+  fireEvent.click(screen.getByText("Start Rainbow Hunt"));
+  fireEvent.click(screen.getByText("Color guide"));
+  expect(screen.queryByText(/Last roll/)).toBeNull();
+  function roll(hex: string) {
+    random.mockReturnValue(parseInt(hex, 16) / 0x1000000);
+    fireEvent.click(screen.getByText("Click Me"));
+    expect(screen.getByText("Last roll · #" + hex)).toBeTruthy();
+  }
+  roll("9a5353");
+  expect(screen.getByText("Saturation: 29.96% — below 30% minimum")).toBeTruthy();
+  expect(screen.getByText("Too muted to collect.")).toBeTruthy();
+  roll("414123");
+  expect(screen.getByText("Hue: 60.00°")).toBeTruthy();
+  expect(screen.getByText("Saturation: 30.00%")).toBeTruthy();
+  expect(screen.getByText("You found Yellow!")).toBeTruthy();
+  roll("4c0000");
+  expect(screen.getByText("Lightness: 14.90% — below 15% minimum")).toBeTruthy();
+  roll("ffb3b3");
+  expect(screen.getByText("Lightness: 85.10% — above 85% maximum")).toBeTruthy();
+  roll("000000");
+  expect(screen.getByText("Hue: undefined (grayscale)")).toBeTruthy();
+  expect(screen.getByText("Saturation: 0.00% — below 30% minimum")).toBeTruthy();
+  expect(screen.getByText("Lightness: 0.00% — below 15% minimum")).toBeTruthy();
+  fireEvent.click(screen.getByText("Back"));
+  expect(screen.getByText("Last roll · #000000")).toBeTruthy();
+  fireEvent.click(screen.getByText("Restart"));
+  fireEvent.click(screen.getByText("Restart hunt"));
+  expect(screen.queryByText(/Last roll/)).toBeNull();
+});

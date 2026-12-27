@@ -51,6 +51,7 @@ describe("hunt", () => {
     const first = roll(start, rainbow[0]);
     const paused = reduceHunt(first, { type: "exit" });
     expect(roll(paused, rainbow[1])).toBe(paused);
+    expect(paused.lastRoll).toBe(rainbow[0]);
     expect(reduceHunt(paused, { type: "open" })).toMatchObject({
       colors: first.colors,
       rolls: 1,
@@ -60,8 +61,10 @@ describe("hunt", () => {
   it("counts misses and duplicates but keeps the original color", () => {
     const first = roll(freshHunt(true), "#ff0000");
     const duplicate = roll(first, "#cc0000");
+    expect(duplicate.lastRoll).toBe("#cc0000");
     expect(duplicate.feedback).toMatch(/Already collected Red/);
     const miss = roll(duplicate, "#aaaaaa");
+    expect(miss.lastRoll).toBe("#aaaaaa");
     expect(miss.rolls).toBe(3);
     expect(miss.colors.filter(Boolean)).toEqual(["#ff0000"]);
     expect(miss.feedback).toMatch(/muted/);
@@ -107,8 +110,8 @@ describe("storage", () => {
       rainbow.reduce(roll, freshHunt(true)),
     ]) {
       saveHunt(hunt);
-      const { active, best, rolls, colors } = hunt;
-      expect(restoreHunt()).toEqual({ active, best, rolls, colors });
+      const { active, best, rolls, colors, lastRoll } = hunt;
+      expect(restoreHunt()).toEqual({ active, best, rolls, colors, lastRoll });
     }
   });
   it("discards malformed or inconsistent saves", () => {

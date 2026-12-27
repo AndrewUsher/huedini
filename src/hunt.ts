@@ -16,12 +16,23 @@ export function stripeIndex(hue: number) {
   return 0;
 }
 
+export const minSaturation = 30;
+export const minLightness = 15;
+export const maxLightness = 85;
+
+export function inspectRoll(hex: string) {
+  const { hue, saturation, lightness } = colorMetrics(hex);
+  const tooDark = lightness < minLightness;
+  const tooLight = lightness > maxLightness;
+  const muted = saturation < minSaturation;
+  return { hue, saturation, lightness, tooDark, tooLight, muted };
+}
+
 export function classify(hex: string) {
-  const { sum, delta, hue } = colorMetrics(hex);
-  // Compare on the byte scale so threshold colors stay inclusive.
-  if (sum < 510 * 0.15) return "Too dark to collect.";
-  if (sum > 510 * 0.85) return "Too light to collect.";
-  if (!delta || delta * 10 < 3 * Math.min(sum, 510 - sum)) return "Too muted to collect.";
+  const { hue, tooDark, tooLight, muted } = inspectRoll(hex);
+  if (tooDark) return "Too dark to collect.";
+  if (tooLight) return "Too light to collect.";
+  if (muted) return "Too muted to collect.";
   return stripeIndex(hue);
 }
 
@@ -30,6 +41,7 @@ export interface Hunt {
   colors: (string | null)[];
   rolls: number;
   best: number | null;
+  lastRoll?: string;
   feedback?: string;
   latest?: number;
   record?: boolean;
@@ -54,7 +66,7 @@ export function reduceHunt(state: Hunt, action: Action): Hunt {
         : { ...state, active: false, latest: undefined };
   }
   if (!active || colors.every(Boolean)) return state;
-  const next = { ...state, rolls: state.rolls + 1, latest: undefined };
+  const next = { ...state, lastRoll: action.color, rolls: state.rolls + 1, latest: undefined };
   const index = classify(action.color);
   if (typeof index === "string") return { ...next, feedback: index };
   const name = stripes[index].name;
@@ -75,7 +87,9 @@ export function reduceHunt(state: Hunt, action: Action): Hunt {
 const key = "rainbow-hunt-v1";
 export function restoreHunt(): Hunt {
   try {
-    const { active, best, colors, rolls } = JSON.parse(localStorage.getItem(key) ?? "null");
+    const { active, best, colors, rolls, lastRoll } = JSON.parse(
+      localStorage.getItem(key) ?? "null",
+    );
     if (
       typeof active === "boolean" &&
       Number.isSafeInteger(rolls) &&
@@ -91,7 +105,11 @@ export function restoreHunt(): Hunt {
       colors.filter(Boolean).length <= rolls &&
       (!colors.every(Boolean) || (active && best !== null && best <= rolls))
     ) {
-      return { active, best, colors, rolls };
+      const hunt: Hunt = { active, best, colors, rolls };
+      if (rolls > 0 && typeof lastRoll === "string" && /^#[a-f0-9]{6}$/i.test(lastRoll)) {
+        hunt.lastRoll = lastRoll;
+      }
+      return hunt;
     }
   } catch {
     /* Storage can be unavailable or contain invalid JSON. */
@@ -99,9 +117,9 @@ export function restoreHunt(): Hunt {
   return freshHunt();
 }
 
-export function saveHunt({ active, best, colors, rolls }: Hunt) {
+export function saveHunt({ active, best, colors, rolls, lastRoll }: Hunt) {
   try {
-    localStorage.setItem(key, JSON.stringify({ active, best, colors, rolls }));
+    localStorage.setItem(key, JSON.stringify({ active, best, colors, rolls, lastRoll }));
   } catch {
     /* Keep playing in memory. */
   }

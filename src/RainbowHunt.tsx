@@ -1,5 +1,13 @@
 import { useState, useRef, type Dispatch } from "react";
-import { stripes, type Hunt, type Action } from "./hunt";
+import {
+  inspectRoll,
+  minSaturation,
+  minLightness,
+  maxLightness,
+  stripes,
+  type Hunt,
+  type Action,
+} from "./hunt";
 
 const panel =
   "mx-auto my-5 border border-[#ffffff45] bg-[#0e0f20]/91 text-white shadow-[0_8px_24px_#0002]";
@@ -34,12 +42,31 @@ function Rainbow({ colors, latest }: Hunt) {
   );
 }
 
-function ColorGuide({ colors }: Pick<Hunt, "colors">) {
+function RollDetails({ hex }: { hex: string }) {
+  const { hue, saturation, lightness, muted, tooDark, tooLight } = inspectRoll(hex);
+  return (
+    <div className="mb-3 rounded-xl bg-white/10 p-3 text-white">
+      <h3>Last roll · {hex}</h3>
+      <div>Hue: {saturation === 0 ? "undefined (grayscale)" : hue.toFixed(2) + "°"}</div>
+      <div>
+        Saturation: {saturation.toFixed(2)}%{muted && ` — below ${minSaturation}% minimum`}
+      </div>
+      <div>
+        Lightness: {lightness.toFixed(2)}%{tooDark && ` — below ${minLightness}% minimum`}
+        {tooLight && ` — above ${maxLightness}% maximum`}
+      </div>
+    </div>
+  );
+}
+
+function ColorGuide({ colors, lastRoll }: Pick<Hunt, "colors" | "lastRoll">) {
   return (
     <div className="px-1 py-3 text-left text-[0.875rem] text-[#d2d5e8] [&_p]:mb-[0.65rem]">
+      {lastRoll && <RollDetails hex={lastRoll} />}
       <p>
-        Collect each hue once. Colors below 30% saturation are too muted. Lightness must be between
-        15% and 85%.
+        Collect each hue once. Colors below {minSaturation}% saturation are too muted. Lightness
+        must be between
+        {minLightness}% and {maxLightness}%.
       </p>
       <p>Each range includes its start and excludes its end.</p>
       <ul>
@@ -214,7 +241,7 @@ export function RainbowHunt({
           </>
         )}
       </div>
-      {guide && <ColorGuide colors={hunt.colors} />}
+      {guide && <ColorGuide colors={hunt.colors} lastRoll={hunt.lastRoll} />}
     </section>
   );
 }
