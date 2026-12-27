@@ -139,7 +139,7 @@ export function App() {
     >
       <PixelPet color={color} />
       <h1 className="mb-5 compact:group-data-[playing=true]:mb-4 narrow:group-data-[playing=true]:text-[1.65rem] text-4xl sm:text-[2.7rem]">
-        Random Color Generator
+        Huedini
       </h1>
       <Button
         variant="glass"

@@ -1,6 +1,6 @@
-# Random Color Generator
+# Huedini
 
-[Open the generator](https://random-colors.andrewusher.dev/) to get a random background color. Click **Click Me** or press Space to roll another.
+[Open the generator](https://huedini.andrewusher.dev/) to get a random background color. Click **Click Me** or press Space to roll another.
 
 ## Change the format and copy a color
 
@@ -8,7 +8,7 @@
 - Switching formats keeps the same color and doesn't count as a Rainbow Hunt roll. The generator remembers your choice across rolls and, with local storage, across visits.
 - Press C or click the copy button to copy the displayed CSS value. A checkmark confirms the copy. If it fails, the page selects the code for you to copy manually.
 - The C shortcut ignores editable fields, modifier keys, and held-key repeats. Ctrl+C and Cmd+C still copy your selection.
-- Use **Copy link** in any format to share a color. If copying fails, copy the selected URL manually. A link like [#336699](https://random-colors.andrewusher.dev/#336699) starts a fresh history with that color.
+- Use **Copy link** in any format to share a color. If copying fails, copy the selected URL manually. A link like [#336699](https://huedini.andrewusher.dev/#336699) starts a fresh history with that color.
 
 ## Pick a specific color
 
