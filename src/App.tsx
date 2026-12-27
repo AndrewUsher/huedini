@@ -1,3 +1,4 @@
+import { ImagePicker } from "./ImagePicker";
 import { ColorPalette } from "./ColorPalette";
 import { ColorScale } from "./ColorScale";
 import { ColorRange, randomColor, rangeError, unrestricted } from "./ColorRange";
@@ -140,6 +141,7 @@ export function App() {
       <ColorRange limits={limits} onChange={setLimits} error={error} />
       <Favorites color={color} onSelect={addColor} />
       {!hunt.active && <CustomColor onApply={addColor} />}
+      {!hunt.active && <ImagePicker onApply={addColor} />}
       <ColorPalette color={color} />
       <ColorScale color={color} onSelect={addColor} />
       <ContrastChecker background={color} />
