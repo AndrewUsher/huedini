@@ -10,6 +10,8 @@ Choose **Save favorite** to keep the current color in this browser. Favorites ap
 
 Outside Rainbow Hunt, paste a HEX, RGB, or HSL value into **Custom color** and press Enter or **Apply**. For example, `369`, `#336699`, `rgb(51 102 153)`, and `hsl(210 50% 40%)` all give the same background. HEX accepts three or six digits with an optional `#`. RGB and HSL accept spaces or commas between components. Your selected output format stays the same.
 
+Open **Pick a color from an image** outside Rainbow Hunt and choose a local PNG or JPEG. Tap a pixel to add its RGB color to history at full opacity. Fully transparent pixels leave the current color unchanged. The image stays on your device.
+
 Press **C** or use the copy button to copy the displayed value, such as `#336699`, `rgb(51 102 153)`, or `hsl(210 50% 40%)`. A checkmark confirms success. If clipboard access fails, the page selects the code so you can copy it manually. Copying never changes the color or adds a roll.
 
 Choose **Copy link** to share the current color in any display format. Opening a link like [#336699](https://random-colors.andrewusher.dev/#336699) starts a fresh history with that shade. If copying fails, copy the selected URL manually.

@@ -39,7 +39,7 @@ function parseHex(input: string) {
   return "#" + (digits.length === 3 ? digits.replace(/./g, "$&$&") : digits);
 }
 
-function toHex(channels: number[]) {
+export function toHex(channels: number[]) {
   return "#" + channels.map((value) => Math.round(value).toString(16).padStart(2, "0")).join("");
 }
 

@@ -579,3 +579,38 @@ it("downloads the current gradient with CSS angles and both colors", () => {
   expect(context.fillRect).toHaveBeenCalledWith(0, 0, 4096, 2304);
   expect(click.mock.contexts[0]).toMatchObject({ download: "336699-ffcc00-45deg-4096x2304.png" });
 });
+
+it.each(["image/png", "image/jpeg"])("samples scaled local %s pixels into history", (type) => {
+  const create = vi.spyOn(URL, "createObjectURL").mockReturnValue("blob:photo");
+  const revoke = vi.spyOn(URL, "revokeObjectURL").mockImplementation(() => {});
+  const context = {
+    drawImage: vi.fn(),
+    getImageData: vi
+      .fn()
+      .mockReturnValueOnce({ data: [0, 0, 0, 0] })
+      .mockReturnValue({ data: [1, 128, 255, type === "image/png" ? 128 : 255] }),
+  };
+  vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(
+    context as unknown as CanvasRenderingContext2D,
+  );
+  history.replaceState(null, "", "/#123456");
+  render(<App />);
+  fireEvent.click(screen.getByText("Pick a color from an image"));
+  const input = screen.getByLabelText(/Choose a PNG/);
+  const file = new File(["photo"], "photo", { type });
+  fireEvent.change(input, { target: { files: [file] } });
+  expect(create).toHaveBeenCalledWith(file);
+  const image = screen.getByAltText(/Select a pixel/);
+  Object.defineProperties(image, { naturalWidth: { value: 800 }, naturalHeight: { value: 400 } });
+  vi.spyOn(image, "getBoundingClientRect").mockReturnValue(new DOMRect(20, 50, 300, 150));
+  fireEvent.click(image, { clientX: 20, clientY: 50 });
+  expect(screen.getByText(/That pixel is fully transparent/)).toBeTruthy();
+  expect(screen.getByText("Back").hasAttribute("disabled")).toBe(true);
+  fireEvent.click(image, { clientX: 221, clientY: 151 });
+  expect(context.drawImage).toHaveBeenLastCalledWith(image, 536, 269, 1, 1, 0, 0, 1, 1);
+  expect(screen.getByText("#0180ff")).toBeTruthy();
+  fireEvent.click(screen.getByText("Back"));
+  expect(screen.getByText("#123456")).toBeTruthy();
+  fireEvent.click(screen.getByText("Remove image"));
+  expect(revoke).toHaveBeenCalledWith("blob:photo");
+});
