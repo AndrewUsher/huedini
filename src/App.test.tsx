@@ -840,3 +840,56 @@ it("explains the last hunt roll without rounding misses into the eligible range"
   fireEvent.click(screen.getByText("Restart hunt"));
   expect(screen.queryByText(/Last roll/)).toBeNull();
 });
+
+it("downloads the same winning rainbow during celebration, after extra rolls and on refresh", () => {
+  const strokes: string[] = [];
+  const context = {
+    strokeStyle: "",
+    beginPath: vi.fn(),
+    arc: vi.fn(),
+    stroke() {
+      strokes.push(this.strokeStyle);
+    },
+    fillRect: vi.fn(),
+    fillText: vi.fn(),
+  };
+  vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(
+    context as unknown as CanvasRenderingContext2D,
+  );
+  const encode = vi
+    .spyOn(HTMLCanvasElement.prototype, "toDataURL")
+    .mockReturnValue("data:image/png;base64,AAAA");
+  const click = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => {});
+  const app = render(<App />);
+  const random = vi.spyOn(Math, "random");
+  fireEvent.click(screen.getByText("Start Rainbow Hunt"));
+  const label = "Download rainbow PNG";
+  expect(screen.queryByText(label)).toBeNull();
+  const colors = ["#ff0000", "#ff8000", "#ffff00", "#00ff00", "#0000ff", "#8000ff", "#ff00ff"];
+  function roll(hex: string) {
+    random.mockReturnValue(parseInt(hex.slice(1), 16) / 0x1000000);
+    fireEvent.click(screen.getByText("Click Me"));
+  }
+  ["#000000", ...colors.slice().reverse()].forEach(roll);
+  const saved = localStorage.getItem("rainbow-hunt-v1");
+  function verifyDownload() {
+    strokes.length = 0;
+    context.fillText.mockClear();
+    fireEvent.click(screen.getByText(label));
+    expect(strokes).toEqual(colors);
+    const labels = context.fillText.mock.calls.map(([text]) => text);
+    expect(labels.filter((text) => text.startsWith("#"))).toEqual(colors);
+    expect(labels).toContain("8 rolls");
+    expect(encode).toHaveBeenLastCalledWith("image/png");
+    expect(encode.mock.contexts.at(-1)).toMatchObject({ width: 2400, height: 1600 });
+    expect(click.mock.contexts.at(-1)).toMatchObject({ download: "rainbow-hunt-8-rolls.png" });
+    expect(localStorage.getItem("rainbow-hunt-v1")).toBe(saved);
+  }
+  verifyDownload();
+  roll("#ffffff");
+  verifyDownload();
+  app.unmount();
+  render(<App />);
+  verifyDownload();
+  expect(click).toHaveBeenCalledTimes(3);
+});

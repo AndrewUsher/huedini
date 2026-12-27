@@ -1,3 +1,4 @@
+import { RainbowDownload } from "./RainbowDownload";
 import { useState, useRef, type Dispatch } from "react";
 import {
   inspectRoll,
@@ -191,6 +192,12 @@ export function RainbowHunt({
         <p className="mt-2 text-sm text-[#d2d5e8]">
           Still needed: {missing.map(({ name }) => name).join(", ")}
         </p>
+      )}
+      {complete && (
+        <RainbowDownload
+          colors={hunt.colors.filter((color) => color !== null)}
+          rolls={hunt.rolls}
+        />
       )}
       <div className="mt-4 flex flex-wrap items-center justify-center border-t border-[#ffffff30] pt-[0.65rem]">
         {confirm && !complete ? (
