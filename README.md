@@ -18,7 +18,7 @@ The C shortcut skips editable fields and ignores modifier keys and held-key repe
 
 Open **Download wallpaper** and choose **Portrait** (2304 × 4096 px) or **Landscape** (4096 × 2304 px). The PNG contains only the current color. Its filename includes the hex digits and dimensions, such as `336699-2304x4096.png`.
 
-Open **Preview gradient** to blend the current color with a second color. Adjust the angle, then select and copy the CSS declaration below the preview. Closing the panel keeps your current color and history intact.
+Open **Preview gradient** to blend the current color with a second color. Adjust the angle, then copy the CSS declaration or download a portrait or landscape PNG. The gradient keeps the selected angle and scales to fill the chosen dimensions. Closing the panel keeps your current color and history intact.
 
 ## Rainbow Hunt
 

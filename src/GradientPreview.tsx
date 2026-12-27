@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { DownloadButtons } from "./WallpaperDownload";
 import { textColor } from "./color";
 
 export function GradientPreview({ color }: { color: string }) {
@@ -43,6 +44,10 @@ export function GradientPreview({ color }: { color: string }) {
       <code className="block select-all wrap-anywhere pb-3 text-sm">
         background-image: {gradient};
       </code>
+      <div className="grid gap-2 border-t border-white/25 py-3">
+        <p className="text-sm">Download gradient PNG</p>
+        <DownloadButtons color={color} gradient={{ end, angle }} />
+      </div>
     </details>
   );
 }

@@ -6,30 +6,6 @@ const sizes = [
 ];
 
 export function WallpaperDownload({ color }: { color: string }) {
-  const [failed, setFailed] = useState(false);
-
-  function download(width: number, height: number) {
-    const canvas = document.createElement("canvas");
-    canvas.width = width;
-    canvas.height = height;
-    const context = canvas.getContext("2d");
-    if (!context) {
-      setFailed(true);
-      return;
-    }
-    context.fillStyle = color;
-    context.fillRect(0, 0, width, height);
-    const link = document.createElement("a");
-    link.href = canvas.toDataURL("image/png");
-    if (link.href === "data:,") {
-      setFailed(true);
-      return;
-    }
-    setFailed(false);
-    link.download = `${color.slice(1)}-${width}x${height}.png`;
-    link.click();
-  }
-
   return (
     <details className="mx-auto mt-4 max-w-[26rem] rounded-xl bg-[#141528] px-3 text-left text-white">
       <summary className="cursor-pointer py-3">Download wallpaper</summary>
@@ -41,21 +17,81 @@ export function WallpaperDownload({ color }: { color: string }) {
           />
           Solid PNG · {color}
         </p>
-        {sizes.map(({ orientation, width, height }) => (
-          <button
-            key={orientation}
-            type="button"
-            className="flex min-h-11 cursor-pointer flex-wrap items-center justify-between gap-x-2 rounded-lg border border-white/50 px-3 hover:bg-black"
-            onClick={() => download(width, height)}
-          >
-            {orientation}{" "}
-            <span className="text-sm tabular-nums">
-              {width} × {height} px
-            </span>
-          </button>
-        ))}
-        {failed && <p role="alert">Couldn’t create the PNG. Please try again.</p>}
+        <DownloadButtons color={color} />
       </div>
     </details>
+  );
+}
+
+type DownloadProps = {
+  color: string;
+  gradient?: { end: string; angle: number };
+};
+
+export function DownloadButtons({ color, gradient }: DownloadProps) {
+  const [failed, setFailed] = useState(false);
+
+  function download(width: number, height: number) {
+    const canvas = document.createElement("canvas");
+    canvas.width = width;
+    canvas.height = height;
+    const context = canvas.getContext("2d");
+    if (!context) {
+      setFailed(true);
+      return;
+    }
+    let name = color.slice(1);
+    if (gradient) {
+      const { end, angle } = gradient;
+      // CSS angles run clockwise from up. Project the rectangle onto that axis
+      // so the gradient reaches its stops at opposite corners.
+      const radians = (angle * Math.PI) / 180;
+      const x = Math.sin(radians);
+      const y = -Math.cos(radians);
+      const halfLength = (width * Math.abs(x) + height * Math.abs(y)) / 2;
+      const dx = x * halfLength;
+      const dy = y * halfLength;
+      const fill = context.createLinearGradient(
+        width / 2 - dx,
+        height / 2 - dy,
+        width / 2 + dx,
+        height / 2 + dy,
+      );
+      fill.addColorStop(0, color);
+      fill.addColorStop(1, end);
+      context.fillStyle = fill;
+      name += `-${end.slice(1)}-${angle}deg`;
+    } else {
+      context.fillStyle = color;
+    }
+    context.fillRect(0, 0, width, height);
+    const link = document.createElement("a");
+    link.href = canvas.toDataURL("image/png");
+    if (link.href === "data:,") {
+      setFailed(true);
+      return;
+    }
+    setFailed(false);
+    link.download = `${name}-${width}x${height}.png`;
+    link.click();
+  }
+
+  return (
+    <div role="group" aria-label={gradient ? "Gradient PNG" : "Solid PNG"} className="grid gap-2">
+      {sizes.map(({ orientation, width, height }) => (
+        <button
+          key={orientation}
+          type="button"
+          className="flex min-h-11 cursor-pointer flex-wrap items-center justify-between gap-x-2 rounded-lg border border-white/50 px-3 hover:bg-black"
+          onClick={() => download(width, height)}
+        >
+          {orientation}{" "}
+          <span className="text-sm tabular-nums">
+            {width} × {height} px
+          </span>
+        </button>
+      ))}
+      {failed && <p role="alert">Couldn’t create the PNG. Please try again.</p>}
+    </div>
   );
 }
