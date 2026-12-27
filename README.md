@@ -44,6 +44,12 @@ Open **Rainbow gallery** to revisit your 10 most recent wins in this browser, ne
 
 **Exit** pauses an unfinished hunt. **Restart** clears it after confirmation. After winning, choose **Download rainbow PNG** to save a 2400 × 1600 image of your seven stripes, hex codes, and final roll count. **Hunt Again** starts a fresh rainbow and **Exit** returns to the generator. Your progress and lowest roll count are saved in this browser when local storage is available.
 
+### Daily Rainbow Hunt
+
+Choose **Start Daily Rainbow Hunt** to play the displayed UTC date. Everyone gets the same colors in the same order, regardless of range filters. Since stripes are collected automatically, everyone who finishes a given date gets the same roll count.
+
+**Exit** lets you switch between daily and standard hunts. This browser saves each daily run separately when local storage is available. At midnight UTC you can start the new challenge or continue an unfinished one. You can revisit today’s completed result for the rest of the UTC day. Daily runs leave your standard personal best and gallery unchanged.
+
 ## Run locally
 
 With Node.js 24 and pnpm 12 installed, run these commands from the project root.

@@ -1,3 +1,4 @@
+import { useDaily } from "./daily";
 import { Cauldron } from "./Cauldron";
 import { GuessTheHex } from "./GuessTheHex";
 import { PixelPet } from "./PixelPet";
@@ -55,7 +56,10 @@ export function App() {
     }
   }
 
-  const [{ hunt, wins }, dispatch] = useReducer(reduceGame, undefined, restoreGame);
+  const daily = useDaily();
+  const [{ hunt: standard, wins }, dispatch] = useReducer(reduceGame, undefined, restoreGame);
+  const date = standard.active ? null : daily.active;
+  const hunt = date ? daily.runs[date] : standard;
   const previousWins = useRef(wins);
   const [galleryFailed, setGalleryFailed] = useState(false);
   useEffect(() => {
@@ -64,13 +68,19 @@ export function App() {
     setGalleryFailed(!saveGallery(wins));
   }, [wins]);
   const button = useRef<HTMLButtonElement>(null);
-  useEffect(() => saveHunt(hunt), [hunt]);
+  useEffect(() => saveHunt(standard), [standard]);
 
   const [guessing, setGuessing] = useState(false);
   const [limits, setLimits] = useState(unrestricted);
-  const error = rangeError(limits);
+  const error = date ? undefined : rangeError(limits);
+  const finished = !!date && hunt.colors.every(Boolean);
 
   function roll() {
+    if (date) {
+      const next = daily.roll();
+      if (next) addColor(next);
+      return;
+    }
     const color = randomColor(limits);
     addColor(color);
     dispatch({ type: "roll", color, time: Date.now() });
@@ -130,14 +140,16 @@ export function App() {
       <button
         type="button"
         ref={button}
-        disabled={!!error}
+        disabled={!!error || finished}
         onClick={roll}
         className="disabled:cursor-not-allowed disabled:opacity-60 mb-3 h-[2em] w-full cursor-pointer rounded-md bg-[#141528] text-white text-[1.6rem] hover:bg-black motion-safe:transition-colors motion-safe:duration-600 sm:w-[30%]"
       >
         Click Me
       </button>
       <p className="mb-[3em] compact:group-data-[playing=true]:mb-4 text-2xl">
-        Press Space to generate or C to copy
+        {finished
+          ? "Daily rainbow complete! Press C to copy"
+          : "Press Space to generate or C to copy"}
       </p>
       <ColorCode key={color + format} color={color} format={format} buttonRef={copyButton} />
       <FormatSelector format={format} onChange={changeFormat} />
@@ -164,7 +176,7 @@ export function App() {
         })}
       </div>
       {!hunt.active && <Slideshow onAdvance={roll} disabled={!!error} />}
-      <ColorRange limits={limits} onChange={setLimits} error={error} />
+      {!date && <ColorRange limits={limits} onChange={setLimits} error={error} />}
       <Favorites color={color} onSelect={addColor} />
       {!hunt.active && <CustomColor onApply={addColor} />}
       {!hunt.active && <ImagePicker onApply={addColor} />}
@@ -184,10 +196,31 @@ export function App() {
         </button>
       )}
       <RainbowHunt
+        key={date ?? "standard"}
+        dailyDate={date}
         hunt={hunt}
-        dispatch={dispatch}
+        dispatch={date ? daily.exit : dispatch}
         focusRoll={() => button.current?.focus({ preventScroll: true })}
       />
+      {!standard.active &&
+        daily.dates.map((day) => {
+          if (day === date) return null;
+          const run = daily.runs[day];
+          const verb = run?.colors.every(Boolean) ? "View" : run ? "Resume" : "Start";
+          return (
+            <button
+              type="button"
+              key={day}
+              className="mx-auto my-3 block min-h-11 cursor-pointer rounded-3xl bg-[#141528] px-5 py-2 text-sm text-white hover:bg-black"
+              onClick={() => {
+                daily.open(day);
+                button.current?.focus({ preventScroll: true });
+              }}
+            >
+              {verb} Daily Rainbow Hunt · {day} UTC
+            </button>
+          );
+        })}
       <RainbowGallery
         wins={wins}
         failed={galleryFailed}

@@ -68,10 +68,12 @@ function ColorGuide({ colors, lastRoll }: Pick<Hunt, "colors" | "lastRoll">) {
 
 export function RainbowHunt({
   hunt,
+  dailyDate,
   dispatch,
   focusRoll,
 }: {
   hunt: Hunt;
+  dailyDate: string | null;
   dispatch: Dispatch<Action>;
   focusRoll: () => void;
 }) {
@@ -139,6 +141,7 @@ export function RainbowHunt({
         </div>
       )}
       <h2 className="text-[1.45rem]">{complete ? "Rainbow Complete!" : "Rainbow Hunt"}</h2>
+      {dailyDate && <p>Daily Rainbow Hunt · {dailyDate} UTC</p>}
       <Rainbow {...hunt} />
       <div role="status" aria-atomic="true">
         <p className="text-[0.875rem] text-[#d2d5e8]">
@@ -149,10 +152,10 @@ export function RainbowHunt({
           )}
           {hunt.rolls} {hunt.rolls === 1 ? "roll" : "rolls"}
           {complete ? "!" : ""}
-          {hunt.best !== null && <> · Best {hunt.best}</>}
+          {!dailyDate && hunt.best !== null && <> · Best {hunt.best}</>}
         </p>
         <p className="mt-[0.4rem]">
-          {hunt.record
+          {!dailyDate && hunt.record
             ? "New personal best!"
             : (hunt.feedback ??
               (complete
@@ -196,7 +199,7 @@ export function RainbowHunt({
             <button className={secondary} aria-expanded={guide} onClick={() => setGuide(!guide)}>
               Color guide
             </button>
-            {complete ? (
+            {dailyDate ? null : complete ? (
               <button
                 className={action + " bg-white text-[#141528] hover:bg-[#d2d5e8]"}
                 onClick={() => start("restart")}
