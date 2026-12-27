@@ -1,3 +1,4 @@
+import { PixelPet } from "./PixelPet";
 import { paintName } from "./paintName";
 import { Slideshow } from "./Slideshow";
 import { ImagePicker } from "./ImagePicker";
@@ -130,6 +131,7 @@ export function App() {
         </summary>
         <p className="text-xl italic">{paintName(color)}</p>
       </details>
+      <PixelPet color={color} />
       <div role="group" aria-label="Color history" className="mx-auto mt-2 flex w-fit gap-2">
         {(["Back", "Forward"] as const).map((label, i) => {
           const target = index + (i === 0 ? -1 : 1);

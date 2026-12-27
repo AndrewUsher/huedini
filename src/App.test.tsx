@@ -693,3 +693,23 @@ it("keeps the optional paint name separate from the formatted code", async () =>
   await user.click(screen.getByText("Back"));
   expect(caption.textContent).toBe("Slightly Damp Newspaper");
 });
+
+it("restores the pixel pet when revisiting a color", async () => {
+  const user = userEvent.setup();
+  history.replaceState(null, "", "/#112244");
+  vi.spyOn(Math, "random").mockReturnValue(0);
+  render(<App />);
+  const toggle = screen.getByText("Pixel pet");
+  const panel = toggle.closest("details")!;
+  expect(panel.open).toBe(false);
+  await user.click(toggle);
+  const pet = panel.innerHTML;
+  expect(panel.textContent).toContain("A slime with happy eyes and a scarf.");
+  await user.click(screen.getByText("RGB"));
+  expect(panel.innerHTML).toBe(pet);
+  await user.click(screen.getByText("Click Me"));
+  expect(panel.open).toBe(true);
+  expect(panel.textContent).toContain("A kitten with bright eyes and a bow tie.");
+  await user.click(screen.getByText("Back"));
+  expect(panel.innerHTML).toBe(pet);
+});
