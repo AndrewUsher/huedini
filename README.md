@@ -4,6 +4,8 @@ Try it at [random-colors.andrewusher.dev](https://random-colors.andrewusher.dev/
 
 Open the page without a valid color link and you'll get a random background color. Choose **HEX**, **RGB**, or **HSL** below the color code to change its CSS format without changing the background or adding a hunt roll. Use the arrow keys while the selector has focus. The generator starts in HEX and remembers your choice across rolls and, when local storage is available, across visits. Click **Click Me** or press Space to try another color.
 
+Choose **Start slideshow** to generate a color every 5, 10, 30, or 60 seconds using the current color range. Changing the interval restarts the countdown. Choose **Pause slideshow** to keep the current color. Hiding the tab or starting Rainbow Hunt stops playback until you start it again. With reduced motion enabled, colors change without fading.
+
 Use **Back** and **Forward** to revisit the last 30 colors in this tab, including the current color and any custom colors you applied. Going back and generating or applying a color replaces the forward history. Browsing keeps your selected format and leaves Rainbow Hunt progress unchanged. Reloading starts a fresh history.
 
 Choose **Save favorite** to keep the current color in this browser. Favorites appear newest first. Select a swatch to return to that color, or use **×** to remove it. **Remove favorite** removes the current color without changing the background. Selecting a different favorite adds it to history without counting as a Rainbow Hunt roll. If storage is unavailable, changes last only until you reload or close the page.

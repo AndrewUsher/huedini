@@ -1,3 +1,4 @@
+import { Slideshow } from "./Slideshow";
 import { ImagePicker } from "./ImagePicker";
 import { ColorPalette } from "./ColorPalette";
 import { ColorScale } from "./ColorScale";
@@ -138,6 +139,7 @@ export function App() {
           );
         })}
       </div>
+      {!hunt.active && <Slideshow onAdvance={roll} disabled={!!error} />}
       <ColorRange limits={limits} onChange={setLimits} error={error} />
       <Favorites color={color} onSelect={addColor} />
       {!hunt.active && <CustomColor onApply={addColor} />}

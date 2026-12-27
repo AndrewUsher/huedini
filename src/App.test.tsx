@@ -614,3 +614,61 @@ it.each(["image/png", "image/jpeg"])("samples scaled local %s pixels into histor
   fireEvent.click(screen.getByText("Remove image"));
   expect(revoke).toHaveBeenCalledWith("blob:photo");
 });
+
+it("runs one opt-in slideshow timer and restarts the countdown on interval changes", () => {
+  vi.useFakeTimers();
+  history.replaceState(null, "", "/#ffffff");
+  const random = vi.spyOn(Math, "random").mockReturnValue(0);
+  render(<App />);
+  const tick = (ms: number) => act(() => vi.advanceTimersByTime(ms));
+  tick(60000);
+  expect(random).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByText("Start slideshow"));
+  tick(4999);
+  expect(random).not.toHaveBeenCalled();
+  tick(1);
+  expect(screen.getByText("#000000")).toBeTruthy();
+  tick(2000);
+  fireEvent.change(screen.getByLabelText("Slideshow interval"), { target: { value: "10" } });
+  tick(9999);
+  expect(random).toHaveBeenCalledTimes(1);
+  tick(10001);
+  expect(random).toHaveBeenCalledTimes(3);
+  fireEvent.click(screen.getByText("Pause slideshow"));
+  tick(30000);
+  expect(random).toHaveBeenCalledTimes(3);
+});
+
+it("stops playback when hidden or entering a hunt", () => {
+  vi.useFakeTimers();
+  const hidden = vi.spyOn(document, "hidden", "get").mockReturnValue(false);
+  render(<App />);
+  const random = vi.spyOn(Math, "random");
+  fireEvent.click(screen.getByText("Start slideshow"));
+  hidden.mockReturnValue(true);
+  fireEvent(document, new Event("visibilitychange"));
+  hidden.mockReturnValue(false);
+  fireEvent(document, new Event("visibilitychange"));
+  act(() => vi.advanceTimersByTime(10000));
+  expect(random).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByText("Start slideshow"));
+  fireEvent.click(screen.getByText("Start Rainbow Hunt"));
+  act(() => vi.advanceTimersByTime(10000));
+  expect(screen.getByText("0 rolls")).toBeTruthy();
+  expect(random).not.toHaveBeenCalled();
+});
+
+it("suspends automatic rolls for invalid limits and uses the corrected range", () => {
+  vi.useFakeTimers();
+  render(<App />);
+  fireEvent.click(screen.getByText("Start slideshow"));
+  fireEvent.click(screen.getByText("Color range"));
+  const lightness = screen.getByLabelText("lightness to");
+  fireEvent.change(lightness, { target: { value: "" } });
+  const random = vi.spyOn(Math, "random");
+  act(() => vi.advanceTimersByTime(5000));
+  expect(random).not.toHaveBeenCalled();
+  fireEvent.change(lightness, { target: { value: "0" } });
+  act(() => vi.advanceTimersByTime(5000));
+  expect(screen.getByText("#000000")).toBeTruthy();
+});
