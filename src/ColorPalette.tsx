@@ -1,3 +1,11 @@
+import { Card } from "@/components/glass/card";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/glass/select";
 import { useState } from "react";
 import { colorMetrics, hslToHex, textColor } from "./color";
 
@@ -13,20 +21,29 @@ export function ColorPalette({ color }: { color: string }) {
   const saturation = delta ? delta / Math.min(sum, 510 - sum) : 0;
 
   return (
-    <details className="mx-auto mt-4 max-w-[26rem] rounded-xl bg-[#141528] px-3 text-left text-white">
-      <summary className="cursor-pointer py-3">Color harmonies</summary>
-      <label className="flex flex-wrap items-center gap-2">
+    <Card className="mt-4 block px-4 py-1 text-left">
+      <h2 className="py-3 font-medium">Color harmonies</h2>
+      <div className="flex flex-wrap items-center gap-2">
         Palette
-        <select
-          className="ml-auto h-11 cursor-pointer rounded-md bg-white px-2 text-[#141528] outline-offset-2"
+        <Select
           value={harmony}
-          onChange={(event) => setHarmony(event.target.value as keyof typeof harmonies)}
+          onValueChange={(value) => setHarmony(value as keyof typeof harmonies)}
         >
-          {Object.keys(harmonies).map((name) => (
-            <option key={name}>{name}</option>
-          ))}
-        </select>
-      </label>
+          <SelectTrigger
+            aria-label="Palette"
+            className="ml-auto cursor-pointer data-[size=default]:h-11"
+          >
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            {Object.keys(harmonies).map((item) => (
+              <SelectItem key={item} value={item}>
+                {item}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </div>
       <ul
         aria-label={harmony + " palette"}
         aria-live="polite"
@@ -52,6 +69,6 @@ export function ColorPalette({ color }: { color: string }) {
           Gray has no saturation, so shifting its hue leaves every swatch identical.
         </p>
       )}
-    </details>
+    </Card>
   );
 }

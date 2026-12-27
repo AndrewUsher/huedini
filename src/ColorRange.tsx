@@ -1,3 +1,6 @@
+import { Card } from "@/components/glass/card";
+import { Button } from "@/components/glass/button";
+import { Input } from "@/components/glass/input";
 import { hslToHex } from "./color";
 
 export const unrestricted = {
@@ -63,10 +66,10 @@ export function ColorRange({
   error?: string;
 }) {
   return (
-    <details className="mx-auto mt-4 max-w-[26rem] rounded-xl bg-[#141528] p-3 text-left text-white">
-      <summary className="cursor-pointer">
+    <Card className="mt-4 block px-4 pt-1 pb-4 text-left">
+      <h2 className="py-3 font-medium">
         Color range{error ? " — check limits" : !isUnrestricted(limits) ? " — active" : ""}
-      </summary>
+      </h2>
       <div className="mt-2 grid grid-cols-[1.5fr_1fr_1fr] items-center gap-2">
         <span />
         <span>From</span>
@@ -79,13 +82,13 @@ export function ColorRange({
             {(["From", "To"] as const).map((side) => {
               const key = `${channel}${side}` as const;
               return (
-                <input
+                <Input
                   key={key}
                   type="number"
                   min={0}
                   max={channel === "hue" ? 359 : 100}
                   aria-label={`${channel} ${side.toLowerCase()}`}
-                  className="h-11 min-w-0 rounded-lg border border-white/60 px-2"
+                  className="h-11 px-2"
                   value={limits[key]}
                   onChange={(event) => onChange({ ...limits, [key]: event.target.value })}
                 />
@@ -100,13 +103,14 @@ export function ColorRange({
           {error}
         </p>
       )}
-      <button
+      <Button
+        variant="secondary"
         type="button"
-        className="h-11 cursor-pointer rounded-lg bg-white px-4 text-[#141528]"
+        className="h-11 cursor-pointer px-4"
         onClick={() => onChange(unrestricted)}
       >
         Reset range
-      </button>
-    </details>
+      </Button>
+    </Card>
   );
 }

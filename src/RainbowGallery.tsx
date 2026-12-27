@@ -1,3 +1,5 @@
+import { Card } from "@/components/glass/card";
+import { Button } from "@/components/glass/button";
 import { useState } from "react";
 import type { Win } from "./gallery";
 import { stripes } from "./hunt";
@@ -14,13 +16,8 @@ const button = "min-h-11 cursor-pointer rounded-full px-4 hover:bg-white/15";
 export function RainbowGallery({ wins, failed, onClear }: Props) {
   const [pendingClear, setPendingClear] = useState<Win[]>();
   return (
-    <details
-      className="mx-auto mt-4 max-w-[27rem] rounded-xl bg-[#141528] px-4 text-left text-white"
-      onToggle={(event) => {
-        if (!event.currentTarget.open) setPendingClear(undefined);
-      }}
-    >
-      <summary className="cursor-pointer py-3">Rainbow gallery ({wins.length})</summary>
+    <Card className="mt-4 block px-4 py-1 text-left">
+      <h2 className="py-3 font-medium">Rainbow gallery ({wins.length})</h2>
       {failed && (
         <p role="alert">Couldn’t save gallery changes. They’ll last only for this session.</p>
       )}
@@ -59,10 +56,16 @@ export function RainbowGallery({ wins, failed, onClear }: Props) {
             {pendingClear === wins ? (
               <>
                 <p>Clear all saved rainbows from this device?</p>
-                <button type="button" className={button} onClick={() => setPendingClear(undefined)}>
+                <Button
+                  variant="ghost"
+                  type="button"
+                  className={button}
+                  onClick={() => setPendingClear(undefined)}
+                >
                   Cancel
-                </button>
-                <button
+                </Button>
+                <Button
+                  variant="ghost"
                   type="button"
                   className={button}
                   onClick={() => {
@@ -71,16 +74,21 @@ export function RainbowGallery({ wins, failed, onClear }: Props) {
                   }}
                 >
                   Confirm clear
-                </button>
+                </Button>
               </>
             ) : (
-              <button type="button" className={button} onClick={() => setPendingClear(wins)}>
+              <Button
+                variant="ghost"
+                type="button"
+                className={button}
+                onClick={() => setPendingClear(wins)}
+              >
                 Clear gallery
-              </button>
+              </Button>
             )}
           </div>
         </>
       )}
-    </details>
+    </Card>
   );
 }

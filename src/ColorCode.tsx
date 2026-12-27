@@ -1,3 +1,6 @@
+import { Card } from "@/components/glass/card";
+import { Button } from "@/components/glass/button";
+import { Input } from "@/components/glass/input";
 import { formatColor, type Format } from "./color";
 import { type Ref, useEffect, useRef, useState } from "react";
 
@@ -46,21 +49,22 @@ export function ColorCode({
   const copied = feedback?.target === "code" && !feedback.failed;
   return (
     <div>
-      <div className="inline-flex w-full max-w-[26rem] items-center gap-2 rounded-xl bg-[#141528] pl-4 text-white">
+      <Card className="mx-auto w-full max-w-[26rem] flex-row items-center gap-1 py-1 pr-1 pl-4">
         <output
           ref={code}
           className="flex-1 min-w-0 wrap-anywhere select-all text-[clamp(0.875rem,4.7vw,1.6rem)]"
         >
           {color}
         </output>
-        <button
+        <Button
+          variant="ghost"
           type="button"
           ref={buttonRef}
           aria-keyshortcuts="C"
           aria-label={label}
           title={label}
           onClick={() => copy("code")}
-          className="grid shrink-0 size-11 cursor-pointer place-items-center rounded-xl hover:bg-white/15"
+          className="grid shrink-0 size-11 p-0 place-items-center rounded-xl hover:bg-white/15"
         >
           <svg
             aria-hidden="true"
@@ -82,30 +86,31 @@ export function ColorCode({
               </>
             )}
           </svg>
-        </button>
-        <button
+        </Button>
+        <Button
+          variant="ghost"
           type="button"
           onClick={() => copy("link")}
           className="h-11 w-22 shrink-0 cursor-pointer rounded-xl px-2 text-sm hover:bg-white/15"
         >
           {feedback?.target === "link" && !feedback.failed ? "Copied!" : "Copy link"}
-        </button>
-      </div>
+        </Button>
+      </Card>
       {feedback?.failed && feedback.target === "link" && (
-        <input
+        <Input
           ref={manualLink}
           aria-label="Color link"
           readOnly
           value={link.href}
           onFocus={(event) => event.currentTarget.select()}
-          className="mx-auto mt-2 block w-full max-w-[26rem] rounded-lg bg-white p-2 text-black"
+          className="mx-auto mt-2 block w-full max-w-[26rem] glass p-2"
         />
       )}
       <div
         role="status"
         className={
           feedback?.failed
-            ? "mx-auto mt-2 w-fit rounded-lg bg-[#141528] px-3 py-2 text-white"
+            ? "mx-auto mt-2 w-fit glass rounded-control px-3 py-2 text-white"
             : "sr-only"
         }
       >

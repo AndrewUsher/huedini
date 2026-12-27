@@ -1,3 +1,4 @@
+import { Button } from "@/components/glass/button";
 import { useState } from "react";
 import { stripes } from "./hunt";
 
@@ -46,13 +47,14 @@ export function RainbowDownload({ colors, rolls }: { colors: string[]; rolls: nu
   const [failed, setFailed] = useState(false);
   return (
     <div className="mt-4">
-      <button
+      <Button
+        variant="secondary"
         type="button"
         className="min-h-11 cursor-pointer rounded-full border border-white/50 px-4 text-sm hover:bg-white/10"
         onClick={() => setFailed(!download(colors, rolls))}
       >
         Download rainbow PNG
-      </button>
+      </Button>
       {failed && <p role="alert">Couldn’t create the PNG. Please try again.</p>}
     </div>
   );

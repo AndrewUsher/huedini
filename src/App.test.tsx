@@ -5,6 +5,22 @@ import { afterEach, expect, it, vi } from "vitest";
 import { App } from "./App";
 import { ColorCode } from "./ColorCode";
 
+vi.stubGlobal(
+  "ResizeObserver",
+  class {
+    observe() {}
+    unobserve() {}
+    disconnect() {}
+  },
+);
+
+HTMLElement.prototype.scrollIntoView = vi.fn();
+HTMLElement.prototype.hasPointerCapture = () => false;
+
+function selectTab(name: string) {
+  fireEvent.mouseDown(screen.getByRole("tab", { name }), { button: 0 });
+}
+
 afterEach(() => {
   cleanup();
   history.replaceState(null, "", "/");
@@ -25,6 +41,7 @@ it.each([
   render(<App />);
   const main = screen.getByRole("main");
   expect(main.style.color).toBe(foreground);
+  selectTab("Games");
   fireEvent.click(screen.getByText("Start Rainbow Hunt"));
   expect(main.style.color).toBe(foreground);
 });
@@ -62,6 +79,7 @@ it("copies with Enter and Space without rolling in either mode", async () => {
   expect(document.activeElement).toBe(copyButton());
   await user.keyboard("{Enter}");
   expect(write).toHaveBeenCalledWith(color);
+  selectTab("Games");
   await user.click(screen.getByText("Start Rainbow Hunt"));
   copyButton().focus();
   await user.keyboard(" ");
@@ -115,6 +133,7 @@ it("copies the latest color globally without moving focus or adding a hunt roll"
   await user.keyboard("c");
   expect(write).toHaveBeenCalledWith("#000000");
   await user.keyboard(" ");
+  selectTab("Games");
   await user.click(screen.getByText("Start Rainbow Hunt"));
   const focused = document.activeElement;
   await user.keyboard("c");
@@ -152,6 +171,7 @@ it("changes and copies formats by keyboard without rolling during a hunt", async
   const write = vi.spyOn(navigator.clipboard, "writeText");
   vi.spyOn(Math, "random").mockReturnValue(0x336699 / 0x1000000);
   render(<App />);
+  selectTab("Games");
   await user.click(screen.getByText("Start Rainbow Hunt"));
   const main = screen.getByRole("main");
   const background = main.style.backgroundColor;
@@ -251,6 +271,7 @@ it("copies a custom color in the selected format and starts a hunt with zero rol
   await user.click(screen.getByRole("button", { name: "Apply" }));
   await user.click(screen.getByRole("button", { name: "Copy rgb code" }));
   expect(write).toHaveBeenCalledWith("rgb(51 102 153)");
+  selectTab("Games");
   await user.click(screen.getByText("Start Rainbow Hunt"));
   expect(screen.queryByRole("textbox")).toBeNull();
   expect(screen.getByText("0 rolls")).toBeTruthy();
@@ -278,6 +299,7 @@ it("revisits colors in the selected format without generating or counting hunt r
   expect(back.disabled).toBe(true);
   expect(forward.disabled).toBe(true);
   await user.type(screen.getByRole("textbox"), "369{Enter}");
+  selectTab("Games");
   await user.click(screen.getByText("Start Rainbow Hunt"));
   await user.click(screen.getByText("Click Me"));
   await user.click(screen.getByText("RGB"));
@@ -336,7 +358,9 @@ it("normalizes stored favorites and recalls them once without rolling or changin
   vi.spyOn(Math, "random").mockReturnValue(0);
   render(<App />);
   await user.click(screen.getByText("RGB"));
+  selectTab("Games");
   await user.click(screen.getByText("Start Rainbow Hunt"));
+  selectTab("Color");
   const swatch = screen.getByRole("button", { name: /^Use #/ });
   swatch.focus();
   await user.keyboard("{Enter} ");
@@ -400,7 +424,7 @@ it("checks both AA sizes as the text and background colors change", () => {
   history.replaceState(null, "", "/#ffffff");
   vi.spyOn(Math, "random").mockReturnValue(0xff0000 / 0x1000000);
   render(<App />);
-  fireEvent.click(screen.getByText("Check text contrast"));
+  selectTab("Palette");
   expect(screen.getByText("Contrast ratio 21:1")).toBeTruthy();
   expect(screen.getByText("Normal text (AA) · Pass")).toBeTruthy();
   fireEvent.change(screen.getByLabelText("Text color"), { target: { value: "#ff0000" } });
@@ -418,7 +442,7 @@ it("checks both AA sizes as the text and background colors change", () => {
 it("uses current limits for click and Space, wraps hue and resets to RGB", () => {
   const random = vi.spyOn(Math, "random").mockReturnValue(0);
   render(<App />);
-  fireEvent.click(screen.getByText("Color range"));
+  selectTab("Color");
   function set(name: string, value: string) {
     fireEvent.change(screen.getByLabelText(name), { target: { value } });
   }
@@ -448,13 +472,15 @@ it("keeps the original and its harmony in hex across rolls and history", async (
   vi.spyOn(Math, "random").mockReturnValue(0.5);
   render(<App />);
   await user.click(screen.getByText("RGB"));
-  await user.click(screen.getByText("Color harmonies"));
-  const selector = screen.getByLabelText("Palette");
+  selectTab("Palette");
+  const selector = screen.getByRole("combobox", { name: "Palette" });
   const swatches = () => screen.getByRole("list", { name: /palette/ }).textContent;
   expect(swatches()).toBe("Original\n#ff0000+180°\n#00ffff");
-  await user.selectOptions(selector, "Analogous");
+  await user.click(selector);
+  await user.click(screen.getByRole("option", { name: "Analogous" }));
   expect(swatches()).toBe("Original\n#ff0000-30°\n#ff0080+30°\n#ff8000");
-  await user.selectOptions(selector, "Triadic");
+  await user.click(selector);
+  await user.click(screen.getByRole("option", { name: "Triadic" }));
   expect(swatches()).toBe("Original\n#ff0000-120°\n#0000ff+120°\n#00ff00");
   await user.click(screen.getByText("Click Me"));
   expect(swatches()).toBe("Original\n#800000-120°\n#000080+120°\n#008000");
@@ -465,7 +491,7 @@ it("keeps the original and its harmony in hex across rolls and history", async (
 it("explains why gray swatches match", () => {
   history.replaceState(null, "", "/#808080");
   render(<App />);
-  fireEvent.click(screen.getByText("Color harmonies"));
+  selectTab("Palette");
   expect(screen.getAllByText(/° #808080/)).toHaveLength(1);
   expect(screen.getByText(/Gray has no saturation/)).toBeTruthy();
 });
@@ -474,7 +500,7 @@ it("centers the scale on the selected tint or shade and follows history", async 
   const user = userEvent.setup();
   location.hash = "#ff0000";
   render(<App />);
-  await user.click(screen.getByText("Tints and shades"));
+  selectTab("Palette");
   const scale = screen.getByRole("group", { name: "Color scale" });
   expect(Array.from(scale.children, (row) => row.textContent?.slice(-7))).toEqual([
     "#ffcccc",
@@ -499,8 +525,7 @@ it("exports the live gradient without changing the current color or history", as
   const user = userEvent.setup();
   history.replaceState(null, "", "/#336699");
   render(<App />);
-  const toggle = screen.getByText("Preview gradient");
-  await user.click(toggle);
+  await user.click(screen.getByRole("tab", { name: "Export" }));
   const preview = screen.getByRole("img", { name: /Gradient from/ });
   function checkGradient(angle: number, end: string) {
     const gradient = `linear-gradient(${angle}deg, #336699, ${end})`;
@@ -512,9 +537,9 @@ it("exports the live gradient without changing the current color or history", as
   checkGradient(135, "#ffffff");
   fireEvent.input(screen.getByLabelText("Second color"), { target: { value: "#ffcc00" } });
   checkGradient(135, "#ffcc00");
-  fireEvent.input(screen.getByRole("slider", { name: "Angle" }), { target: { value: "0" } });
+  fireEvent.keyDown(screen.getByRole("slider", { name: "Angle" }), { key: "Home" });
   checkGradient(0, "#ffcc00");
-  await user.click(toggle);
+  await user.click(screen.getByRole("tab", { name: "Color" }));
   expect(screen.getByText("#336699")).toBeTruthy();
   expect(screen.getByRole<HTMLButtonElement>("button", { name: "Back" }).disabled).toBe(true);
 });
@@ -534,7 +559,7 @@ it.each([
   history.replaceState(null, "", "/#00abcd");
   render(<App />);
   fireEvent.click(screen.getByText("RGB"));
-  fireEvent.click(screen.getByText("Download wallpaper"));
+  selectTab("Export");
   fireEvent.click(
     within(screen.getByRole("group", { name: "Solid PNG" })).getByRole("button", {
       name: `${orientation} ${width} × ${height} px`,
@@ -560,9 +585,10 @@ it("downloads the current gradient with CSS angles and both colors", () => {
   const click = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => {});
   history.replaceState(null, "", "/#336699");
   render(<App />);
-  fireEvent.click(screen.getByText("Preview gradient"));
+  selectTab("Export");
   fireEvent.input(screen.getByLabelText("Second color"), { target: { value: "#ffcc00" } });
-  fireEvent.input(screen.getByRole("slider", { name: "Angle" }), { target: { value: "45" } });
+  for (let i = 0; i < 9; i++)
+    fireEvent.keyDown(screen.getByRole("slider", { name: "Angle" }), { key: "PageDown" });
   fireEvent.click(
     within(screen.getByRole("group", { name: "Gradient PNG" })).getByRole("button", {
       name: "Landscape 4096 × 2304 px",
@@ -595,7 +621,6 @@ it.each(["image/png", "image/jpeg"])("samples scaled local %s pixels into histor
   );
   history.replaceState(null, "", "/#123456");
   render(<App />);
-  fireEvent.click(screen.getByText("Pick a color from an image"));
   const input = screen.getByLabelText(/Choose a PNG/);
   const file = new File(["photo"], "photo", { type });
   fireEvent.change(input, { target: { files: [file] } });
@@ -629,7 +654,7 @@ it("runs one opt-in slideshow timer and restarts the countdown on interval chang
   tick(1);
   expect(screen.getByText("#000000")).toBeTruthy();
   tick(2000);
-  fireEvent.change(screen.getByLabelText("Slideshow interval"), { target: { value: "10" } });
+  fireEvent.keyDown(screen.getByRole("combobox", { name: "Slideshow interval" }), { key: "1" });
   tick(9999);
   expect(random).toHaveBeenCalledTimes(1);
   tick(10001);
@@ -652,6 +677,7 @@ it("stops playback when hidden or entering a hunt", () => {
   act(() => vi.advanceTimersByTime(10000));
   expect(random).not.toHaveBeenCalled();
   fireEvent.click(screen.getByText("Start slideshow"));
+  selectTab("Games");
   fireEvent.click(screen.getByText("Start Rainbow Hunt"));
   act(() => vi.advanceTimersByTime(10000));
   expect(screen.getByText("0 rolls")).toBeTruthy();
@@ -662,7 +688,7 @@ it("suspends automatic rolls for invalid limits and uses the corrected range", (
   vi.useFakeTimers();
   render(<App />);
   fireEvent.click(screen.getByText("Start slideshow"));
-  fireEvent.click(screen.getByText("Color range"));
+  selectTab("Color");
   const lightness = screen.getByLabelText("lightness to");
   fireEvent.change(lightness, { target: { value: "" } });
   const random = vi.spyOn(Math, "random");
@@ -716,6 +742,7 @@ it("locks each hex guess, scores five rounds and resets on replay", () => {
   history.replaceState(null, "", "/#123456");
   vi.spyOn(Math, "random").mockReturnValue(0.5);
   render(<App />);
+  selectTab("Games");
   fireEvent.click(screen.getByText("Start Guess the Hex"));
   expect(screen.queryByRole("button", { name: /Copy/ })).toBeNull();
   expect(fireEvent.keyDown(document.body, { key: "c" })).toBe(true);
@@ -754,11 +781,12 @@ it("brews a saved ingredient with a new roll and adds the potion to history", ()
   history.replaceState(null, "", "/#ff0080");
   vi.spyOn(Math, "random").mockReturnValue(0x00ff80 / 0x1000000);
   render(<App />);
-  fireEvent.click(screen.getByText("Witch’s cauldron"));
+  selectTab("Palette");
   fireEvent.click(screen.getByText("Save first ingredient"));
   fireEvent.click(screen.getByText("Click Me"));
   expect(screen.getByText("Potion #808080")).toBeTruthy();
-  fireEvent.change(screen.getByLabelText("Mix"), { target: { value: "25" } });
+  const slider = screen.getByRole("slider", { name: "Mix" });
+  for (let i = 0; i < 25; i++) fireEvent.keyDown(slider, { key: "ArrowLeft" });
   expect(screen.getByText("Potion #bf4080")).toBeTruthy();
   fireEvent.click(screen.getByText("Apply potion"));
   expect(screen.getByText("#bf4080")).toBeTruthy();
@@ -772,6 +800,7 @@ it("tracks missing stripes across hits, duplicates, misses, resume, refresh and 
   const app = render(<App />);
   const all = "Still needed: Red, Orange, Yellow, Green, Blue, Indigo, Violet";
   const remaining = "Still needed: Red, Orange, Yellow, Blue, Indigo, Violet";
+  selectTab("Games");
   fireEvent.click(screen.getByText("Start Rainbow Hunt"));
   expect(screen.getByText(all)).toBeTruthy();
   fireEvent.click(screen.getByText("Click Me"));
@@ -796,6 +825,7 @@ it("tracks missing stripes across hits, duplicates, misses, resume, refresh and 
 it("replaces the last missing stripe with the victory message", () => {
   render(<App />);
   const random = vi.spyOn(Math, "random");
+  selectTab("Games");
   fireEvent.click(screen.getByText("Start Rainbow Hunt"));
   for (const rgb of [0xff0000, 0xff8000, 0xffff00, 0x00ff00, 0x0000ff, 0x8000ff]) {
     random.mockReturnValue(rgb / 0x1000000);
@@ -811,6 +841,7 @@ it("replaces the last missing stripe with the victory message", () => {
 it("explains the last hunt roll without rounding misses into the eligible range", () => {
   render(<App />);
   const random = vi.spyOn(Math, "random");
+  selectTab("Games");
   fireEvent.click(screen.getByText("Start Rainbow Hunt"));
   fireEvent.click(screen.getByText("Color guide"));
   expect(screen.queryByText(/Last roll/)).toBeNull();
@@ -862,6 +893,7 @@ it("downloads the same winning rainbow during celebration, after extra rolls and
   const click = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => {});
   const app = render(<App />);
   const random = vi.spyOn(Math, "random");
+  selectTab("Games");
   fireEvent.click(screen.getByText("Start Rainbow Hunt"));
   const label = "Download rainbow PNG";
   expect(screen.queryByText(label)).toBeNull();
@@ -906,6 +938,7 @@ function playRainbow() {
 
 it("keeps tied wins once each and clears only the gallery after confirmation", () => {
   const app = render(<App />);
+  selectTab("Games");
   fireEvent.click(screen.getByText("Start Rainbow Hunt"));
   playRainbow();
   fireEvent.click(screen.getByText("Click Me"));
@@ -915,7 +948,6 @@ it("keeps tied wins once each and clears only the gallery after confirmation", (
   fireEvent.click(screen.getByText("Hunt Again"));
   playRainbow();
   fireEvent.click(screen.getByText("Exit"));
-  fireEvent.click(screen.getByText("Rainbow gallery (2)"));
   const entries = document.querySelectorAll("summary time");
   expect(entries).toHaveLength(2);
   fireEvent.click(entries[0]);
@@ -924,6 +956,7 @@ it("keeps tied wins once each and clears only the gallery after confirmation", (
   expect(Array.from(entry.querySelectorAll("code"), (code) => code.textContent)).toEqual(
     winningColors,
   );
+  selectTab("Games");
   fireEvent.click(screen.getByText("Start Rainbow Hunt"));
   fireEvent.click(screen.getByText("Click Me"));
   const saved = localStorage.getItem("rainbow-hunt-v1");
@@ -949,6 +982,7 @@ it("keeps the newest ten valid wins in completion order", () => {
     JSON.stringify([null, { ...wins[0], colors: ["bad"] }, ...wins]),
   );
   render(<App />);
+  selectTab("Games");
   fireEvent.click(screen.getByText("Start Rainbow Hunt"));
   playRainbow();
   const saved = JSON.parse(localStorage.getItem("rainbow-gallery-v1")!);
@@ -962,9 +996,9 @@ it("keeps playing with malformed gallery data and failed writes", () => {
     throw new Error("blocked");
   });
   render(<App />);
+  selectTab("Games");
   fireEvent.click(screen.getByText("Start Rainbow Hunt"));
   playRainbow();
-  fireEvent.click(screen.getByText("Rainbow gallery (1)"));
   expect(screen.getByText(/Couldn’t save gallery changes/)).toBeTruthy();
   fireEvent.click(screen.getByText("Hunt Again"));
   expect(screen.getByText(/0 rolls · Best 7/)).toBeTruthy();
@@ -975,6 +1009,7 @@ it("preserves daily and standard rolls through mode changes, refresh and UTC mid
   vi.setSystemTime(new Date("2026-12-31T23:59:59Z"));
   const app = render(<App />);
   const click = (label: string) => fireEvent.click(screen.getByText(label));
+  selectTab("Games");
   click("Start Rainbow Hunt");
   click("Click Me");
   click("Exit");
@@ -1006,6 +1041,7 @@ it("retains a completed daily without replacing a standard best or adding a gall
   vi.useFakeTimers();
   vi.setSystemTime(new Date("2027-01-01T01:30:00Z"));
   const app = render(<App />);
+  selectTab("Games");
   fireEvent.click(screen.getByText("Start Rainbow Hunt"));
   playRainbow();
   fireEvent.click(screen.getByText("Exit"));
@@ -1020,8 +1056,23 @@ it("retains a completed daily without replacing a standard best or adding a gall
   fireEvent.click(screen.getByText("Exit"));
   app.unmount();
   render(<App />);
+  selectTab("Games");
   fireEvent.click(screen.getByText("View Daily Rainbow Hunt · 2027-01-01 UTC"));
   expect(screen.getByText(/You collected all 7 colors/).textContent).toBe(result);
   expect(screen.getByText("Rainbow gallery (1)")).toBeTruthy();
   expect(localStorage.getItem("rainbow-hunt-v1")).toBe(standard);
+});
+
+it("switches tools by keyboard without rolling or losing a draft", async () => {
+  const user = userEvent.setup();
+  render(<App />);
+  await user.type(screen.getByRole("textbox"), "abc");
+  await user.click(screen.getByRole("tab", { name: "Color" }));
+  await user.keyboard("{ArrowRight} ");
+  expect(screen.getByRole("tab", { selected: true }).textContent).toBe("Palette");
+  expect(screen.getByRole("tabpanel", { name: "Palette" })).toBeTruthy();
+  expect(screen.queryByRole("textbox")).toBeNull();
+  await user.keyboard("{Home}");
+  expect(screen.getByRole<HTMLInputElement>("textbox").value).toBe("abc");
+  expect(screen.getByRole<HTMLButtonElement>("button", { name: "Back" }).disabled).toBe(true);
 });

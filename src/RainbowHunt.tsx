@@ -1,3 +1,5 @@
+import { Card } from "@/components/glass/card";
+import { Button } from "@/components/glass/button";
 import { Rainbow } from "./Rainbow";
 import { RainbowDownload } from "./RainbowDownload";
 import { useState, useRef, type Dispatch } from "react";
@@ -11,8 +13,7 @@ import {
   type Action,
 } from "./hunt";
 
-const panel =
-  "mx-auto my-5 border border-[#ffffff45] bg-[#0e0f20]/91 text-white shadow-[0_8px_24px_#0002]";
+const panel = "mx-auto my-5";
 const button = "min-h-[44px] cursor-pointer rounded-[2rem] py-[0.55rem] text-[0.875rem]";
 const action = button + " px-[0.85rem] narrow:px-[0.55rem]";
 const secondary = action + " hover:bg-[#ffffff20] aria-expanded:bg-[#ffffff20]";
@@ -90,10 +91,9 @@ export function RainbowHunt({
   }
   if (!hunt.active)
     return (
-      <button
-        className={
-          panel + " " + button + " flex items-center gap-[0.65rem] px-[1.2rem] hover:bg-[#141528]"
-        }
+      <Button
+        variant="glass"
+        className={panel + " " + button + " flex items-center gap-[0.65rem] px-[1.2rem]"}
         ref={entry}
         onClick={() => start("open")}
       >
@@ -111,14 +111,14 @@ export function RainbowHunt({
             ))}
         </svg>
         {hunt.rolls ? "Resume" : "Start"} Rainbow Hunt
-      </button>
+      </Button>
     );
 
   return (
-    <section
+    <Card
       className={
         panel +
-        " relative max-w-[27rem] rounded-3xl px-[clamp(0.6rem,3vw,1.5rem)] pt-5 pb-[0.8rem] tabular-nums"
+        " block relative max-w-[27rem] rounded-3xl px-[clamp(0.6rem,3vw,1.5rem)] pt-5 pb-[0.8rem] tabular-nums"
       }
       aria-label="Rainbow Hunt"
     >
@@ -180,7 +180,8 @@ export function RainbowHunt({
         {confirm && !complete ? (
           <>
             <p className="mb-2 w-full">Clear your stripes and start over?</p>
-            <button
+            <Button
+              variant="ghost"
               className={secondary}
               autoFocus
               onClick={() => {
@@ -189,29 +190,41 @@ export function RainbowHunt({
               }}
             >
               Cancel
-            </button>
-            <button className={secondary} onClick={() => start("restart")}>
+            </Button>
+            <Button variant="ghost" className={secondary} onClick={() => start("restart")}>
               Restart hunt
-            </button>
+            </Button>
           </>
         ) : (
           <>
-            <button className={secondary} aria-expanded={guide} onClick={() => setGuide(!guide)}>
+            <Button
+              variant="ghost"
+              className={secondary}
+              aria-expanded={guide}
+              onClick={() => setGuide(!guide)}
+            >
               Color guide
-            </button>
+            </Button>
             {dailyDate ? null : complete ? (
-              <button
-                className={action + " bg-white text-[#141528] hover:bg-[#d2d5e8]"}
+              <Button
+                variant="ghost"
+                className={action + " bg-fill-strong"}
                 onClick={() => start("restart")}
               >
                 Hunt Again
-              </button>
+              </Button>
             ) : (
-              <button className={secondary} ref={restart} onClick={() => setConfirm(true)}>
+              <Button
+                variant="ghost"
+                className={secondary}
+                ref={restart}
+                onClick={() => setConfirm(true)}
+              >
                 Restart
-              </button>
+              </Button>
             )}
-            <button
+            <Button
+              variant="ghost"
               className={secondary}
               onClick={() => {
                 dispatch({ type: "exit" });
@@ -221,11 +234,11 @@ export function RainbowHunt({
               }}
             >
               Exit
-            </button>
+            </Button>
           </>
         )}
       </div>
       {guide && <ColorGuide colors={hunt.colors} lastRoll={hunt.lastRoll} />}
-    </section>
+    </Card>
   );
 }

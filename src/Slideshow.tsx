@@ -1,3 +1,11 @@
+import { Button } from "@/components/glass/button";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/glass/select";
 import { useEffect, useEffectEvent, useState } from "react";
 
 export function Slideshow({ onAdvance, disabled }: { onAdvance: () => void; disabled: boolean }) {
@@ -25,26 +33,30 @@ export function Slideshow({ onAdvance, disabled }: { onAdvance: () => void; disa
 
   return (
     <div className="mx-auto mt-2 flex flex-wrap justify-center gap-2">
-      <button
+      <Button
+        variant="glass"
         type="button"
         disabled={disabled && !running}
         onClick={() => setRunning(!running)}
-        className="h-11 cursor-pointer rounded-xl bg-[#141528] px-4 text-white enabled:hover:bg-black disabled:cursor-default disabled:text-white/50"
+        className="h-11 cursor-pointer px-4 text-white disabled:cursor-default disabled:text-white/50"
       >
         {running ? "Pause slideshow" : "Start slideshow"}
-      </button>
-      <select
-        aria-label="Slideshow interval"
-        value={seconds}
-        onChange={(event) => setSeconds(Number(event.target.value))}
-        className="h-11 cursor-pointer rounded-xl bg-[#141528] px-3 text-white"
-      >
-        {[5, 10, 30, 60].map((interval) => (
-          <option key={interval} value={interval}>
-            {interval} seconds
-          </option>
-        ))}
-      </select>
+      </Button>
+      <Select value={String(seconds)} onValueChange={(value) => setSeconds(Number(value))}>
+        <SelectTrigger
+          aria-label="Slideshow interval"
+          className="glass bg-[#141528]/85 hover:bg-[#141528]/90 data-[state=open]:bg-[#141528]/90 cursor-pointer data-[size=default]:h-11"
+        >
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          {[5, 10, 30, 60].map((item) => (
+            <SelectItem key={item} value={String(item)}>
+              {item} seconds
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
     </div>
   );
 }

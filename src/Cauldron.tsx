@@ -1,3 +1,6 @@
+import { Card } from "@/components/glass/card";
+import { Button } from "@/components/glass/button";
+import { Slider } from "@/components/glass/slider";
 import { useState } from "react";
 import { mixColors, textColor } from "./color";
 
@@ -8,13 +11,18 @@ export function Cauldron({ color, onApply }: { color: string; onApply: (color: s
   const button = "min-h-11 w-full cursor-pointer rounded-lg bg-white/10 hover:bg-white/20";
 
   return (
-    <details className="mx-auto mt-4 max-w-[26rem] rounded-xl bg-[#141528] px-3 text-left text-white">
-      <summary className="cursor-pointer py-3">Witch’s cauldron</summary>
+    <Card className="mt-4 block px-4 py-1 text-left">
+      <h2 className="py-3 font-medium">Witch’s cauldron</h2>
       <div className="grid gap-3 pb-3 text-center text-sm">
         <p>Save the current color, then roll or choose another to mix it in.</p>
-        <button type="button" className={button} onClick={() => setFirst(color)}>
+        <Button
+          variant="secondary"
+          type="button"
+          className={button}
+          onClick={() => setFirst(color)}
+        >
           {first ? "Replace first ingredient" : "Save first ingredient"}
-        </button>
+        </Button>
         {first && potion && (
           <>
             <div className="grid grid-cols-2 gap-2">
@@ -29,25 +37,25 @@ export function Cauldron({ color, onApply }: { color: string; onApply: (color: s
                 </p>
               ))}
             </div>
-            <label className="flex items-center gap-3">
+            <div className="flex items-center gap-3">
               Mix
-              <input
-                type="range"
-                min="0"
-                max="100"
-                value={percent}
+              <Slider
+                aria-label="Mix"
+                max={100}
+                value={[percent]}
                 aria-valuetext={percent + "% current color"}
-                onChange={(event) => setPercent(event.target.valueAsNumber)}
+                onValueChange={([value]) => setPercent(value)}
                 className="h-11 min-w-0 flex-1 cursor-pointer"
               />
-            </label>
+            </div>
             <p
               className="mx-auto w-48 rounded-b-full rounded-t-lg border-4 border-white/30 py-6 font-bold"
               style={{ backgroundColor: potion, color: textColor(potion) }}
             >
               Potion {potion}
             </p>
-            <button
+            <Button
+              variant="secondary"
               type="button"
               className={button}
               onClick={() => {
@@ -57,10 +65,10 @@ export function Cauldron({ color, onApply }: { color: string; onApply: (color: s
               }}
             >
               Apply potion
-            </button>
+            </Button>
           </>
         )}
       </div>
-    </details>
+    </Card>
   );
 }

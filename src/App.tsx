@@ -1,3 +1,5 @@
+import { Button } from "@/components/glass/button";
+import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/glass/tabs";
 import { useDaily } from "./daily";
 import { Cauldron } from "./Cauldron";
 import { GuessTheHex } from "./GuessTheHex";
@@ -75,6 +77,8 @@ export function App() {
   const error = date ? undefined : rangeError(limits);
   const finished = !!date && hunt.colors.every(Boolean);
 
+  const [tab, setTab] = useState(hunt.active ? "Games" : "Color");
+
   function roll() {
     if (date) {
       const next = daily.roll();
@@ -103,7 +107,7 @@ export function App() {
         if (
           target instanceof Element &&
           (target.closest(
-            'input:not([type="radio"]), textarea, select, [role="textbox"], [contenteditable]',
+            'input:not([type="radio"]), textarea, select, [role="combobox"], [role="listbox"], [role="option"], [role="textbox"], [contenteditable]',
           ) ||
             (target instanceof HTMLElement && target.isContentEditable))
         )
@@ -134,19 +138,20 @@ export function App() {
       className="group relative min-h-dvh compact:data-[playing=true]:pt-4 [&_button:focus-visible]:outline-3 [&_button:focus-visible]:outline-white [&_button:focus-visible]:shadow-[0_0_0_6px_#141528] px-4 pt-2 xl:pt-9 text-center motion-safe:transition-colors motion-safe:duration-750"
     >
       <PixelPet color={color} />
-      <h1 className="mb-[2em] compact:group-data-[playing=true]:mb-4 narrow:group-data-[playing=true]:text-[1.65rem] text-4xl sm:text-[2.7rem]">
+      <h1 className="mb-5 compact:group-data-[playing=true]:mb-4 narrow:group-data-[playing=true]:text-[1.65rem] text-4xl sm:text-[2.7rem]">
         Random Color Generator
       </h1>
-      <button
+      <Button
+        variant="glass"
         type="button"
         ref={button}
         disabled={!!error || finished}
         onClick={roll}
-        className="disabled:cursor-not-allowed disabled:opacity-60 mb-3 h-[2em] w-full cursor-pointer rounded-md bg-[#141528] text-white text-[1.6rem] hover:bg-black motion-safe:transition-colors motion-safe:duration-600 sm:w-[30%]"
+        className="mb-3 h-14 w-full max-w-[26rem] text-2xl"
       >
         Click Me
-      </button>
-      <p className="mb-[3em] compact:group-data-[playing=true]:mb-4 text-2xl">
+      </Button>
+      <p className="mb-5 compact:group-data-[playing=true]:mb-4 text-2xl">
         {finished
           ? "Daily rainbow complete! Press C to copy"
           : "Press Space to generate or C to copy"}
@@ -154,7 +159,7 @@ export function App() {
       <ColorCode key={color + format} color={color} format={format} buttonRef={copyButton} />
       <FormatSelector format={format} onChange={changeFormat} />
       <details className="mx-auto mt-2 w-fit">
-        <summary className="mx-auto w-fit cursor-pointer rounded-lg px-3 py-3 text-sm hover:bg-white/15">
+        <summary className="glass mx-auto w-fit cursor-pointer rounded-button px-4 py-2 text-sm">
           Paint name
         </summary>
         <p className="text-xl italic">{paintName(color)}</p>
@@ -163,69 +168,103 @@ export function App() {
         {(["Back", "Forward"] as const).map((label, i) => {
           const target = index + (i === 0 ? -1 : 1);
           return (
-            <button
+            <Button
+              variant="glass"
               key={label}
               type="button"
               disabled={target < 0 || target >= colors.length}
               onClick={() => setHistory({ colors, index: target })}
-              className="h-11 w-30 cursor-pointer rounded-xl bg-[#141528] text-white enabled:hover:bg-black disabled:cursor-default disabled:text-white/50"
+              className="h-11 w-30 cursor-pointer text-white disabled:cursor-default disabled:text-white/50"
             >
               {label}
-            </button>
+            </Button>
           );
         })}
       </div>
-      {!hunt.active && <Slideshow onAdvance={roll} disabled={!!error} />}
-      {!date && <ColorRange limits={limits} onChange={setLimits} error={error} />}
-      <Favorites color={color} onSelect={addColor} />
-      {!hunt.active && <CustomColor onApply={addColor} />}
-      {!hunt.active && <ImagePicker onApply={addColor} />}
-      <ColorPalette color={color} />
-      <ColorScale color={color} onSelect={addColor} />
-      <ContrastChecker background={color} />
-      {!hunt.active && <Cauldron color={color} onApply={addColor} />}
-      <GradientPreview color={color} />
-      <WallpaperDownload color={color} />
-      {!hunt.active && (
-        <button
-          type="button"
-          onClick={() => setGuessing(true)}
-          className="mt-5 min-h-11 cursor-pointer rounded-full bg-[#141528] px-5 text-white hover:bg-black"
-        >
-          Start Guess the Hex
-        </button>
-      )}
-      <RainbowHunt
-        key={date ?? "standard"}
-        dailyDate={date}
-        hunt={hunt}
-        dispatch={date ? daily.exit : dispatch}
-        focusRoll={() => button.current?.focus({ preventScroll: true })}
-      />
-      {!standard.active &&
-        daily.dates.map((day) => {
-          if (day === date) return null;
-          const run = daily.runs[day];
-          const verb = run?.colors.every(Boolean) ? "View" : run ? "Resume" : "Start";
-          return (
-            <button
-              type="button"
-              key={day}
-              className="mx-auto my-3 block min-h-11 cursor-pointer rounded-3xl bg-[#141528] px-5 py-2 text-sm text-white hover:bg-black"
-              onClick={() => {
-                daily.open(day);
-                button.current?.focus({ preventScroll: true });
-              }}
+      <Tabs value={tab} onValueChange={setTab} className="mx-auto mt-5 max-w-[26rem] pb-8">
+        <TabsList aria-label="Color tools" className="w-full">
+          {["Color", "Palette", "Export", "Games"].map((name) => (
+            <TabsTrigger
+              key={name}
+              value={name}
+              className="h-11 cursor-pointer px-1 text-white/85 data-[state=active]:text-white"
             >
-              {verb} Daily Rainbow Hunt · {day} UTC
-            </button>
-          );
-        })}
-      <RainbowGallery
-        wins={wins}
-        failed={galleryFailed}
-        onClear={() => dispatch({ type: "clearGallery" })}
-      />
+              {name}
+            </TabsTrigger>
+          ))}
+        </TabsList>
+        {error && tab !== "Color" && (
+          <Button
+            variant="glass"
+            type="button"
+            className="underline"
+            onClick={() => setTab("Color")}
+          >
+            Check color range limits
+          </Button>
+        )}
+        <TabsContent value="Color" forceMount hidden={tab !== "Color"}>
+          <Favorites color={color} onSelect={addColor} />
+          {!hunt.active && <Slideshow onAdvance={roll} disabled={!!error} />}
+          {!hunt.active && <CustomColor onApply={addColor} />}
+          {!date && <ColorRange limits={limits} onChange={setLimits} error={error} />}
+          {!hunt.active && <ImagePicker onApply={addColor} />}
+        </TabsContent>
+        <TabsContent value="Palette" forceMount hidden={tab !== "Palette"}>
+          <ColorPalette color={color} />
+          <ColorScale color={color} onSelect={addColor} />
+          <ContrastChecker background={color} />
+          {!hunt.active && <Cauldron color={color} onApply={addColor} />}
+        </TabsContent>
+        <TabsContent value="Export" forceMount hidden={tab !== "Export"}>
+          <GradientPreview color={color} />
+          <WallpaperDownload color={color} />
+        </TabsContent>
+        <TabsContent value="Games" forceMount hidden={tab !== "Games"}>
+          {!hunt.active && (
+            <Button
+              variant="glass"
+              type="button"
+              onClick={() => setGuessing(true)}
+              className="mt-5 min-h-11 cursor-pointer px-5 text-white"
+            >
+              Start Guess the Hex
+            </Button>
+          )}
+          <RainbowHunt
+            key={date ?? "standard"}
+            dailyDate={date}
+            hunt={hunt}
+            dispatch={date ? daily.exit : dispatch}
+            focusRoll={() => button.current?.focus({ preventScroll: true })}
+          />
+          {!standard.active &&
+            daily.dates.map((day) => {
+              if (day === date) return null;
+              const run = daily.runs[day];
+              const verb = run?.colors.every(Boolean) ? "View" : run ? "Resume" : "Start";
+              return (
+                <Button
+                  variant="glass"
+                  type="button"
+                  key={day}
+                  className="mx-auto my-3 flex h-auto min-h-11 whitespace-normal cursor-pointer px-5 py-2 text-sm text-white"
+                  onClick={() => {
+                    daily.open(day);
+                    button.current?.focus({ preventScroll: true });
+                  }}
+                >
+                  {verb} Daily Rainbow Hunt · {day} UTC
+                </Button>
+              );
+            })}
+          <RainbowGallery
+            wins={wins}
+            failed={galleryFailed}
+            onClear={() => dispatch({ type: "clearGallery" })}
+          />
+        </TabsContent>
+      </Tabs>
     </main>
   );
 }

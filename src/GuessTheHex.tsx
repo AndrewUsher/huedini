@@ -1,3 +1,4 @@
+import { Button } from "@/components/glass/button";
 import { useState } from "react";
 import { randomColor } from "./ColorRange";
 import { textColor } from "./color";
@@ -19,7 +20,7 @@ function newRound() {
 }
 
 const button =
-  "min-h-12 cursor-pointer rounded-xl bg-[#141528] px-5 text-white enabled:hover:bg-black disabled:cursor-default focus-visible:outline-4 focus-visible:outline-white focus-visible:ring-8 focus-visible:ring-black";
+  "min-h-12 px-5 text-white disabled:cursor-default focus-visible:outline-4 focus-visible:outline-white focus-visible:ring-8 focus-visible:ring-black";
 
 export function GuessTheHex({ onExit }: { onExit: () => void }) {
   const [round, setRound] = useState(newRound);
@@ -47,7 +48,8 @@ export function GuessTheHex({ onExit }: { onExit: () => void }) {
       <p className="text-xl">Which code matches the background?</p>
       <div className="flex flex-col gap-3 sm:flex-row" key={roundNumber}>
         {round.choices.map((color, index) => (
-          <button
+          <Button
+            variant="glass"
             type="button"
             key={color}
             autoFocus={index === 0}
@@ -60,7 +62,7 @@ export function GuessTheHex({ onExit }: { onExit: () => void }) {
             }}
           >
             {color}
-          </button>
+          </Button>
         ))}
       </div>
       <div role="status" className="min-h-14 text-lg">
@@ -77,14 +79,19 @@ export function GuessTheHex({ onExit }: { onExit: () => void }) {
       </div>
       <div className="min-h-12">
         {answered && (
-          <button type="button" autoFocus className={button} onClick={advance}>
+          <Button variant="glass" type="button" autoFocus className={button} onClick={advance}>
             {finished ? "Play again" : "Next round"}
-          </button>
+          </Button>
         )}
       </div>
-      <button type="button" className="min-h-11 cursor-pointer px-4 underline" onClick={onExit}>
+      <Button
+        variant="glass"
+        type="button"
+        className="min-h-11 cursor-pointer px-4 underline"
+        onClick={onExit}
+      >
         Exit
-      </button>
+      </Button>
     </main>
   );
 }

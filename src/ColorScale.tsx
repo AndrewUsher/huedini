@@ -1,3 +1,5 @@
+import { Card } from "@/components/glass/card";
+import { Button } from "@/components/glass/button";
 import { colorScale, textColor } from "./color";
 
 export function ColorScale({
@@ -8,25 +10,26 @@ export function ColorScale({
   onSelect: (hex: string) => void;
 }) {
   return (
-    <details className="mx-auto mt-4 max-w-[26rem] rounded-xl bg-[#141528] px-3 text-left text-white">
-      <summary className="cursor-pointer py-3">Tints and shades</summary>
+    <Card className="mt-4 block px-4 py-1 text-left">
+      <h2 className="py-3 font-medium">Tints and shades</h2>
       <div role="group" aria-label="Color scale" className="grid pb-3">
         {colorScale(color).map(({ step, hex }) => {
           const label = step === 0 ? "Base" : `${Math.abs(step)}% ${step > 0 ? "white" : "black"}`;
           return (
-            <button
+            <Button
+              variant="ghost"
               key={step}
               type="button"
               disabled={hex === color}
               onClick={() => onSelect(hex)}
-              className="relative min-h-11 whitespace-pre font-mono text-sm first:rounded-t-lg last:rounded-b-lg enabled:cursor-pointer enabled:hover:underline focus-visible:z-10 disabled:opacity-100"
+              className="relative rounded-none min-h-11 whitespace-pre font-mono text-sm first:rounded-t-lg last:rounded-b-lg enabled:cursor-pointer enabled:hover:underline focus-visible:z-10 disabled:opacity-100"
               style={{ backgroundColor: hex, color: textColor(hex) }}
             >
               {`${label.padEnd(12)}${hex}`}
-            </button>
+            </Button>
           );
         })}
       </div>
-    </details>
+    </Card>
   );
 }

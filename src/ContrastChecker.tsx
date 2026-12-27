@@ -1,3 +1,5 @@
+import { Card } from "@/components/glass/card";
+import { Input } from "@/components/glass/input";
 import { useState } from "react";
 import { contrastRatio } from "./color";
 
@@ -6,13 +8,13 @@ export function ContrastChecker({ background }: { background: string }) {
   const ratio = contrastRatio(foreground, background);
 
   return (
-    <details className="mx-auto mt-4 max-w-[26rem] rounded-xl bg-[#141528] px-3 text-left text-white">
-      <summary className="cursor-pointer py-3">Check text contrast</summary>
+    <Card className="mt-4 block px-4 py-1 text-left">
+      <h2 className="py-3 font-medium">Check text contrast</h2>
       <label className="flex flex-wrap items-center gap-2">
         Text color
-        <input
+        <Input
           type="color"
-          className="ml-auto h-11 w-14 cursor-pointer outline-offset-2"
+          className="ml-auto h-11 w-14 cursor-pointer p-1"
           value={foreground}
           onChange={(event) => setForeground(event.target.value)}
         />
@@ -29,6 +31,6 @@ export function ContrastChecker({ background }: { background: string }) {
         <p>Normal text (AA) · {ratio >= 4.5 ? "Pass" : "Fail"}</p>
         <p>Large text (AA) · {ratio >= 3 ? "Pass" : "Fail"}</p>
       </div>
-    </details>
+    </Card>
   );
 }

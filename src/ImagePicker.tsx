@@ -1,3 +1,6 @@
+import { Card } from "@/components/glass/card";
+import { Button } from "@/components/glass/button";
+import { Input } from "@/components/glass/input";
 import { useEffect, useState } from "react";
 import { toHex } from "./color";
 
@@ -18,13 +21,13 @@ export function ImagePicker({ onApply }: { onApply: (color: string) => void }) {
   }
 
   return (
-    <details className="mx-auto mt-4 max-w-[26rem] rounded-xl bg-[#141528] px-3 text-left text-white">
-      <summary className="cursor-pointer py-3">Pick a color from an image</summary>
+    <Card className="mt-4 block px-4 py-1 text-left">
+      <h2 className="py-3 font-medium">Pick a color from an image</h2>
       <div className="grid gap-3 pb-3 text-sm">
         <label>
           Choose a PNG or JPEG. Your image stays on this device.
-          <input
-            className="mt-2 block w-full file:mr-2 file:cursor-pointer file:rounded-lg file:bg-white file:p-3 file:text-[#141528]"
+          <Input
+            className="mt-2 block h-12 p-1 file:mr-2 file:cursor-pointer file:rounded-control file:bg-fill-strong file:px-3 file:h-10"
             type="file"
             accept="image/png,image/jpeg"
             onChange={({ currentTarget: input }) => {
@@ -82,15 +85,20 @@ export function ImagePicker({ onApply }: { onApply: (color: string) => void }) {
                 setMessage("Applied " + color);
               }}
             />
-            <button type="button" className="cursor-pointer underline" onClick={() => clear()}>
+            <Button
+              variant="ghost"
+              type="button"
+              className="cursor-pointer underline"
+              onClick={() => clear()}
+            >
               Remove image
-            </button>
+            </Button>
           </>
         )}
         <p role="status" className="empty:hidden">
           {message}
         </p>
       </div>
-    </details>
+    </Card>
   );
 }
