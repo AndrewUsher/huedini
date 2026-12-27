@@ -3,6 +3,7 @@ import { ColorScale } from "./ColorScale";
 import { ColorRange, randomColor, rangeError, unrestricted } from "./ColorRange";
 import { ContrastChecker } from "./ContrastChecker";
 import { GradientPreview } from "./GradientPreview";
+import { WallpaperDownload } from "./WallpaperDownload";
 import { Favorites } from "./Favorites";
 import { CustomColor } from "./CustomColor";
 import { ColorCode } from "./ColorCode";
@@ -143,6 +144,7 @@ export function App() {
       <ColorScale color={color} onSelect={addColor} />
       <ContrastChecker background={color} />
       <GradientPreview color={color} />
+      <WallpaperDownload color={color} />
       <RainbowHunt
         hunt={hunt}
         dispatch={dispatch}

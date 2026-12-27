@@ -518,3 +518,30 @@ it("exports the live gradient without changing the current color or history", as
   expect(screen.getByText("#336699")).toBeTruthy();
   expect(screen.getByRole<HTMLButtonElement>("button", { name: "Back" }).disabled).toBe(true);
 });
+
+it.each([
+  ["Portrait", 2304, 4096],
+  ["Landscape", 4096, 2304],
+] as const)("downloads a %s wallpaper using the current color", (orientation, width, height) => {
+  const context = { fillStyle: "", fillRect: vi.fn() };
+  const getContext = vi
+    .spyOn(HTMLCanvasElement.prototype, "getContext")
+    .mockReturnValue(context as unknown as CanvasRenderingContext2D);
+  const encode = vi
+    .spyOn(HTMLCanvasElement.prototype, "toDataURL")
+    .mockReturnValue("data:image/png;base64,AAAA");
+  const click = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => {});
+  history.replaceState(null, "", "/#00abcd");
+  render(<App />);
+  fireEvent.click(screen.getByText("RGB"));
+  fireEvent.click(screen.getByText("Download wallpaper"));
+  fireEvent.click(screen.getByRole("button", { name: `${orientation} ${width} × ${height} px` }));
+  expect(getContext.mock.contexts[0]).toMatchObject({ width, height });
+  expect(context.fillStyle).toBe("#00abcd");
+  expect(context.fillRect).toHaveBeenCalledWith(0, 0, width, height);
+  expect(encode).toHaveBeenCalledWith("image/png");
+  expect(click.mock.contexts[0]).toMatchObject({
+    download: `00abcd-${width}x${height}.png`,
+    href: "data:image/png;base64,AAAA",
+  });
+});
