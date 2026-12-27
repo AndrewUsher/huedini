@@ -893,3 +893,79 @@ it("downloads the same winning rainbow during celebration, after extra rolls and
   verifyDownload();
   expect(click).toHaveBeenCalledTimes(3);
 });
+
+const winningColors = ["#ff0000", "#ff8000", "#ffff00", "#00ff00", "#0000ff", "#8000ff", "#ff00ff"];
+
+function playRainbow() {
+  const random = vi.spyOn(Math, "random");
+  for (const hex of winningColors.slice().reverse()) {
+    random.mockReturnValue(parseInt(hex.slice(1), 16) / 0x1000000);
+    fireEvent.click(screen.getByText("Click Me"));
+  }
+}
+
+it("keeps tied wins once each and clears only the gallery after confirmation", () => {
+  const app = render(<App />);
+  fireEvent.click(screen.getByText("Start Rainbow Hunt"));
+  playRainbow();
+  fireEvent.click(screen.getByText("Click Me"));
+  app.unmount();
+  render(<App />);
+  expect(screen.getByText("Rainbow gallery (1)")).toBeTruthy();
+  fireEvent.click(screen.getByText("Hunt Again"));
+  playRainbow();
+  fireEvent.click(screen.getByText("Exit"));
+  fireEvent.click(screen.getByText("Rainbow gallery (2)"));
+  const entries = document.querySelectorAll("summary time");
+  expect(entries).toHaveLength(2);
+  fireEvent.click(entries[0]);
+  const entry = entries[0].closest("details")!;
+  expect(entry.textContent).toContain("7 rolls");
+  expect(Array.from(entry.querySelectorAll("code"), (code) => code.textContent)).toEqual(
+    winningColors,
+  );
+  fireEvent.click(screen.getByText("Start Rainbow Hunt"));
+  fireEvent.click(screen.getByText("Click Me"));
+  const saved = localStorage.getItem("rainbow-hunt-v1");
+  fireEvent.click(screen.getByText("Clear gallery"));
+  fireEvent.click(screen.getByText("Cancel"));
+  expect(screen.getByText("Rainbow gallery (2)")).toBeTruthy();
+  fireEvent.click(screen.getByText("Clear gallery"));
+  fireEvent.click(screen.getByText("Confirm clear"));
+  expect(screen.getByText("Rainbow gallery (0)")).toBeTruthy();
+  expect(localStorage.getItem("rainbow-gallery-v1")).toBeNull();
+  expect(localStorage.getItem("rainbow-hunt-v1")).toBe(saved);
+  expect(screen.getByText(/1 roll · Best 7/)).toBeTruthy();
+});
+
+it("keeps the newest ten valid wins in completion order", () => {
+  const wins = Array.from({ length: 10 }, (_, i) => ({
+    completedAt: 100 - i,
+    rolls: 10 + i,
+    colors: winningColors,
+  }));
+  localStorage.setItem(
+    "rainbow-gallery-v1",
+    JSON.stringify([null, { ...wins[0], colors: ["bad"] }, ...wins]),
+  );
+  render(<App />);
+  fireEvent.click(screen.getByText("Start Rainbow Hunt"));
+  playRainbow();
+  const saved = JSON.parse(localStorage.getItem("rainbow-gallery-v1")!);
+  expect(saved[0]).toMatchObject({ rolls: 7, colors: winningColors });
+  expect(saved.slice(1)).toEqual(wins.slice(0, 9));
+});
+
+it("keeps playing with malformed gallery data and failed writes", () => {
+  localStorage.setItem("rainbow-gallery-v1", "{");
+  vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+    throw new Error("blocked");
+  });
+  render(<App />);
+  fireEvent.click(screen.getByText("Start Rainbow Hunt"));
+  playRainbow();
+  fireEvent.click(screen.getByText("Rainbow gallery (1)"));
+  expect(screen.getByText(/Couldn’t save gallery changes/)).toBeTruthy();
+  fireEvent.click(screen.getByText("Hunt Again"));
+  expect(screen.getByText(/0 rolls · Best 7/)).toBeTruthy();
+});

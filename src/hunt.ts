@@ -51,7 +51,9 @@ export function freshHunt(active = false, best: number | null = null): Hunt {
   return { active, best, rolls: 0, colors: stripes.map(() => null) };
 }
 
-export type Action = { type: "roll"; color: string } | { type: "open" | "exit" | "restart" };
+export type Action =
+  | { type: "roll"; color: string; time: number }
+  | { type: "open" | "exit" | "restart" };
 
 export function reduceHunt(state: Hunt, action: Action): Hunt {
   const { best, colors, active } = state;

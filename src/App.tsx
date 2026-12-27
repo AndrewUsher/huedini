@@ -13,7 +13,9 @@ import { WallpaperDownload } from "./WallpaperDownload";
 import { Favorites } from "./Favorites";
 import { CustomColor } from "./CustomColor";
 import { ColorCode } from "./ColorCode";
-import { reduceHunt, restoreHunt, saveHunt } from "./hunt";
+import { saveHunt } from "./hunt";
+import { reduceGame, restoreGame, saveGallery } from "./gallery";
+import { RainbowGallery } from "./RainbowGallery";
 import { RainbowHunt } from "./RainbowHunt";
 import { useEffect, useState, useReducer, useRef } from "react";
 import { textColor, formats, type Format } from "./color";
@@ -53,7 +55,14 @@ export function App() {
     }
   }
 
-  const [hunt, dispatch] = useReducer(reduceHunt, undefined, restoreHunt);
+  const [{ hunt, wins }, dispatch] = useReducer(reduceGame, undefined, restoreGame);
+  const previousWins = useRef(wins);
+  const [galleryFailed, setGalleryFailed] = useState(false);
+  useEffect(() => {
+    if (wins === previousWins.current) return;
+    previousWins.current = wins;
+    setGalleryFailed(!saveGallery(wins));
+  }, [wins]);
   const button = useRef<HTMLButtonElement>(null);
   useEffect(() => saveHunt(hunt), [hunt]);
 
@@ -64,7 +73,7 @@ export function App() {
   function roll() {
     const color = randomColor(limits);
     addColor(color);
-    dispatch({ type: "roll", color });
+    dispatch({ type: "roll", color, time: Date.now() });
   }
 
   useEffect(() => {
@@ -178,6 +187,11 @@ export function App() {
         hunt={hunt}
         dispatch={dispatch}
         focusRoll={() => button.current?.focus({ preventScroll: true })}
+      />
+      <RainbowGallery
+        wins={wins}
+        failed={galleryFailed}
+        onClear={() => dispatch({ type: "clearGallery" })}
       />
     </main>
   );

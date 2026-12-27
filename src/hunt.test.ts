@@ -11,7 +11,7 @@ import {
 
 const rainbow = ["#ff0000", "#ff8000", "#ffff00", "#00ff00", "#0080ff", "#8000ff", "#ff00ff"];
 function roll(state: Hunt, color: string) {
-  return reduceHunt(state, { type: "roll", color });
+  return reduceHunt(state, { type: "roll", color, time: 0 });
 }
 
 describe("stripe rules", () => {

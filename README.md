@@ -40,6 +40,8 @@ Select **Start Rainbow Hunt** to collect seven stripes. Only new rolls during a 
 
 Open **Color guide** for the hue ranges and your collected hex codes. After a roll, the guide shows its hex code, hue, saturation, lightness, and any limits it missed. Grayscale colors have no defined hue. Each HSL hue range includes its starting angle and excludes its end. Colors below 30% saturation are too muted to collect. Lightness must be between 15% and 85%, inclusive.
 
+Open **Rainbow gallery** to revisit your 10 most recent wins in this browser, newest first. Expand a result to see its stripes and hex codes. Clearing the gallery requires confirmation and keeps your hunt and personal best intact. If storage is unavailable, new wins last only for this session.
+
 **Exit** pauses an unfinished hunt. **Restart** clears it after confirmation. After winning, choose **Download rainbow PNG** to save a 2400 × 1600 image of your seven stripes, hex codes, and final roll count. **Hunt Again** starts a fresh rainbow and **Exit** returns to the generator. Your progress and lowest roll count are saved in this browser when local storage is available.
 
 ## Run locally
