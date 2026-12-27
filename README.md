@@ -6,7 +6,7 @@ Open the page without a valid color link and you'll get a random background colo
 
 Expand **Paint name** to see a playful caption for the current color. For example, `#808080` is always _Slightly Damp Newspaper_. Changing formats keeps the name, and copying the code leaves the caption out.
 
-Expand **Pixel pet** to hatch a creature from the current hex code. Its three pairs of digits choose the shape, eyes and accessory. Return to the same color to see the same pet.
+The **pixel pet** in the top-left corner changes with the current hex code. Its three pairs of digits choose the shape, eyes and accessory. Return to the same color to see the same pet.
 
 Choose **Start slideshow** to generate a color every 5, 10, 30, or 60 seconds using the current color range. Changing the interval restarts the countdown. Choose **Pause slideshow** to keep the current color. Hiding the tab or starting Rainbow Hunt stops playback until you start it again. With reduced motion enabled, colors change without fading.
 

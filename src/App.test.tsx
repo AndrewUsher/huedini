@@ -699,17 +699,15 @@ it("restores the pixel pet when revisiting a color", async () => {
   history.replaceState(null, "", "/#112244");
   vi.spyOn(Math, "random").mockReturnValue(0);
   render(<App />);
-  const toggle = screen.getByText("Pixel pet");
-  const panel = toggle.closest("details")!;
-  expect(panel.open).toBe(false);
-  await user.click(toggle);
-  const pet = panel.innerHTML;
-  expect(panel.textContent).toContain("A slime with happy eyes and a scarf.");
+  const paths = () =>
+    Array.from(screen.getByRole("img", { name: "Pixel pet" }).querySelectorAll("path"), (path) =>
+      path.getAttribute("d"),
+    );
+  const pet = paths();
   await user.click(screen.getByText("RGB"));
-  expect(panel.innerHTML).toBe(pet);
+  expect(paths()).toEqual(pet);
   await user.click(screen.getByText("Click Me"));
-  expect(panel.open).toBe(true);
-  expect(panel.textContent).toContain("A kitten with bright eyes and a bow tie.");
+  expect(paths()).not.toEqual(pet);
   await user.click(screen.getByText("Back"));
-  expect(panel.innerHTML).toBe(pet);
+  expect(paths()).toEqual(pet);
 });

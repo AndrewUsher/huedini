@@ -106,8 +106,9 @@ export function App() {
     <main
       data-playing={hunt.active}
       style={{ backgroundColor: color, color: textColor(color) }}
-      className="group min-h-dvh compact:data-[playing=true]:pt-4 [&_button:focus-visible]:outline-3 [&_button:focus-visible]:outline-white [&_button:focus-visible]:shadow-[0_0_0_6px_#141528] px-4 pt-9 text-center motion-safe:transition-colors motion-safe:duration-750"
+      className="group relative min-h-dvh compact:data-[playing=true]:pt-4 [&_button:focus-visible]:outline-3 [&_button:focus-visible]:outline-white [&_button:focus-visible]:shadow-[0_0_0_6px_#141528] px-4 pt-2 xl:pt-9 text-center motion-safe:transition-colors motion-safe:duration-750"
     >
+      <PixelPet color={color} />
       <h1 className="mb-[2em] compact:group-data-[playing=true]:mb-4 narrow:group-data-[playing=true]:text-[1.65rem] text-4xl sm:text-[2.7rem]">
         Random Color Generator
       </h1>
@@ -131,7 +132,6 @@ export function App() {
         </summary>
         <p className="text-xl italic">{paintName(color)}</p>
       </details>
-      <PixelPet color={color} />
       <div role="group" aria-label="Color history" className="mx-auto mt-2 flex w-fit gap-2">
         {(["Back", "Forward"] as const).map((label, i) => {
           const target = index + (i === 0 ? -1 : 1);
