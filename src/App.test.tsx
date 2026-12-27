@@ -749,3 +749,19 @@ it("locks each hex guess, scores five rounds and resets on replay", () => {
   expect(screen.getByText("#123456")).toBeTruthy();
   expect(screen.getByText("Back").hasAttribute("disabled")).toBe(true);
 });
+
+it("brews a saved ingredient with a new roll and adds the potion to history", () => {
+  history.replaceState(null, "", "/#ff0080");
+  vi.spyOn(Math, "random").mockReturnValue(0x00ff80 / 0x1000000);
+  render(<App />);
+  fireEvent.click(screen.getByText("Witch’s cauldron"));
+  fireEvent.click(screen.getByText("Save first ingredient"));
+  fireEvent.click(screen.getByText("Click Me"));
+  expect(screen.getByText("Potion #808080")).toBeTruthy();
+  fireEvent.change(screen.getByLabelText("Mix"), { target: { value: "25" } });
+  expect(screen.getByText("Potion #bf4080")).toBeTruthy();
+  fireEvent.click(screen.getByText("Apply potion"));
+  expect(screen.getByText("#bf4080")).toBeTruthy();
+  fireEvent.click(screen.getByText("Back"));
+  expect(screen.getByText("#00ff80")).toBeTruthy();
+});

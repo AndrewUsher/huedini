@@ -26,6 +26,8 @@ The C shortcut skips editable fields and ignores modifier keys and held-key repe
 
 Open **Download wallpaper** and choose **Portrait** (2304 × 4096 px) or **Landscape** (4096 × 2304 px). The PNG contains only the current color. Its filename includes the hex digits and dimensions, such as `336699-2304x4096.png`.
 
+Open **Witch’s cauldron** and save the current color as your first ingredient. Roll or choose another color, then move **Mix** to adjust its share from 0% to 100%. **Apply potion** adds the blended color to history and resets the recipe.
+
 Open **Preview gradient** to blend the current color with a second color. Adjust the angle, then copy the CSS declaration or download a portrait or landscape PNG. The gradient keeps the selected angle and scales to fill the chosen dimensions. Closing the panel keeps your current color and history intact.
 
 ## Guess the Hex

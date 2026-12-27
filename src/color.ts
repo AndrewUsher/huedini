@@ -119,3 +119,10 @@ export function colorScale(color: string) {
     return { step, hex };
   });
 }
+
+export function mixColors(first: string, second: string, percent: number) {
+  const end = channels(second);
+  return toHex(
+    channels(first).map((start, i) => (start * (100 - percent) + end[i] * percent) / 100),
+  );
+}

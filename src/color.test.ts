@@ -1,5 +1,5 @@
 import { it, expect } from "vitest";
-import { colorScale, formatColor, parseColor } from "./color";
+import { mixColors, colorScale, formatColor, parseColor } from "./color";
 
 it.each([
   ["#000000", "0 0 0", "0 0% 0%"],
@@ -57,4 +57,11 @@ it.each(["#000000", "#ffffff"])("keeps all nine steps valid for %s", (base) => {
   expect(scale).toHaveLength(9);
   expect(scale.filter(({ hex }) => hex === base)).toHaveLength(5);
   for (const { hex } of scale) expect(hex).toMatch(/^#[0-9a-f]{6}$/);
+});
+
+it("mixes RGB channels by the second ingredient's share", () => {
+  expect(mixColors("#000000", "#ffffff", 50)).toBe("#808080");
+  expect(mixColors("#ff0080", "#00ff80", 0)).toBe("#ff0080");
+  expect(mixColors("#ff0080", "#00ff80", 25)).toBe("#bf4080");
+  expect(mixColors("#ff0080", "#00ff80", 100)).toBe("#00ff80");
 });

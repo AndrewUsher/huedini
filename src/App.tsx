@@ -1,3 +1,4 @@
+import { Cauldron } from "./Cauldron";
 import { GuessTheHex } from "./GuessTheHex";
 import { PixelPet } from "./PixelPet";
 import { paintName } from "./paintName";
@@ -161,6 +162,7 @@ export function App() {
       <ColorPalette color={color} />
       <ColorScale color={color} onSelect={addColor} />
       <ContrastChecker background={color} />
+      {!hunt.active && <Cauldron color={color} onApply={addColor} />}
       <GradientPreview color={color} />
       <WallpaperDownload color={color} />
       {!hunt.active && (
