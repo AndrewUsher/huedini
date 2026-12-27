@@ -36,7 +36,7 @@ Choose **Start Guess the Hex** and pick the code that matches the background. Yo
 
 ## Rainbow Hunt
 
-Select **Start Rainbow Hunt** to collect seven stripes. Only new rolls during a hunt count. The first matching color fills each stripe. Duplicates and misses still add to your roll count.
+Select **Start Rainbow Hunt** to collect seven stripes. Only new rolls during a hunt count. The first matching color fills each stripe. **Still needed** lists the remaining stripes in rainbow order. Duplicates and misses add to your roll count without changing the list.
 
 Open **Color guide** for the hue ranges and your collected hex codes. Each HSL hue range includes its starting angle and excludes its end. Colors below 30% saturation are too muted to collect. Lightness must be between 15% and 85%, inclusive.
 

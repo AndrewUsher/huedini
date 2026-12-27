@@ -77,7 +77,8 @@ export function RainbowHunt({
   const [confirm, setConfirm] = useState(false);
   const entry = useRef<HTMLButtonElement>(null);
   const restart = useRef<HTMLButtonElement>(null);
-  const complete = hunt.colors.every(Boolean);
+  const missing = stripes.filter((_, i) => hunt.colors[i] === null);
+  const complete = missing.length === 0;
   function start(type: "open" | "restart") {
     dispatch({ type });
     setConfirm(false);
@@ -159,6 +160,11 @@ export function RainbowHunt({
                   : "Roll to find a new stripe."))}
         </p>
       </div>
+      {!complete && (
+        <p className="mt-2 text-sm text-[#d2d5e8]">
+          Still needed: {missing.map(({ name }) => name).join(", ")}
+        </p>
+      )}
       <div className="mt-4 flex flex-wrap items-center justify-center border-t border-[#ffffff30] pt-[0.65rem]">
         {confirm && !complete ? (
           <>

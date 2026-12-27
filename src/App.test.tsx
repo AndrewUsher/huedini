@@ -765,3 +765,45 @@ it("brews a saved ingredient with a new roll and adds the potion to history", ()
   fireEvent.click(screen.getByText("Back"));
   expect(screen.getByText("#00ff80")).toBeTruthy();
 });
+
+it("tracks missing stripes across hits, duplicates, misses, resume, refresh and restart", () => {
+  history.replaceState(null, "", "/#000000");
+  const random = vi.spyOn(Math, "random").mockReturnValue(0x00ff00 / 0x1000000);
+  const app = render(<App />);
+  const all = "Still needed: Red, Orange, Yellow, Green, Blue, Indigo, Violet";
+  const remaining = "Still needed: Red, Orange, Yellow, Blue, Indigo, Violet";
+  fireEvent.click(screen.getByText("Start Rainbow Hunt"));
+  expect(screen.getByText(all)).toBeTruthy();
+  fireEvent.click(screen.getByText("Click Me"));
+  expect(screen.getByText(remaining)).toBeTruthy();
+  fireEvent.click(screen.getByText("Click Me"));
+  expect(screen.getByText(remaining)).toBeTruthy();
+  random.mockReturnValue(0);
+  fireEvent.click(screen.getByText("Click Me"));
+  expect(screen.getByText(remaining)).toBeTruthy();
+  fireEvent.click(screen.getByText("Exit"));
+  expect(screen.queryByText(remaining)).toBeNull();
+  fireEvent.click(screen.getByText("Resume Rainbow Hunt"));
+  expect(screen.getByText(remaining)).toBeTruthy();
+  app.unmount();
+  render(<App />);
+  expect(screen.getByText(remaining)).toBeTruthy();
+  fireEvent.click(screen.getByText("Restart"));
+  fireEvent.click(screen.getByText("Restart hunt"));
+  expect(screen.getByText(all)).toBeTruthy();
+});
+
+it("replaces the last missing stripe with the victory message", () => {
+  render(<App />);
+  const random = vi.spyOn(Math, "random");
+  fireEvent.click(screen.getByText("Start Rainbow Hunt"));
+  for (const rgb of [0xff0000, 0xff8000, 0xffff00, 0x00ff00, 0x0000ff, 0x8000ff]) {
+    random.mockReturnValue(rgb / 0x1000000);
+    fireEvent.click(screen.getByText("Click Me"));
+  }
+  expect(screen.getByText("Still needed: Violet")).toBeTruthy();
+  random.mockReturnValue(0xff00ff / 0x1000000);
+  fireEvent.click(screen.getByText("Click Me"));
+  expect(screen.queryByText(/^Still needed/)).toBeNull();
+  expect(screen.getByText("Rainbow Complete!")).toBeTruthy();
+});
