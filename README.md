@@ -1,77 +1,115 @@
 # Random Color Generator
 
-Try it at [random-colors.andrewusher.dev](https://random-colors.andrewusher.dev/).
+[Open the generator](https://random-colors.andrewusher.dev/) to get a random background color. Click **Click Me** or press Space to roll another.
 
-Open the page without a valid color link and you'll get a random background color. Choose **HEX**, **RGB**, or **HSL** below the color code to change its CSS format without changing the background or adding a hunt roll. Use the arrow keys while the selector has focus. The generator starts in HEX and remembers your choice across rolls and, when local storage is available, across visits. Click **Click Me** or press Space to try another color.
+## Change the format and copy a color
 
-Expand **Paint name** to see a playful caption for the current color. For example, `#808080` is always _Slightly Damp Newspaper_. Changing formats keeps the name, and copying the code leaves the caption out.
+- Choose HEX (the default), RGB, or HSL below the code. You can use the arrow keys when the selector has focus.
+- Switching formats keeps the same color and doesn't count as a Rainbow Hunt roll. The generator remembers your choice across rolls and, with local storage, across visits.
+- Press C or click the copy button to copy the displayed CSS value. A checkmark confirms the copy. If it fails, the page selects the code for you to copy manually.
+- The C shortcut ignores editable fields, modifier keys, and held-key repeats. Ctrl+C and Cmd+C still copy your selection.
+- Use **Copy link** in any format to share a color. If copying fails, copy the selected URL manually. A link like [#336699](https://random-colors.andrewusher.dev/#336699) starts a fresh history with that color.
 
-The **pixel pet** in the top-left corner changes with the current hex code. Its three pairs of digits choose the shape, eyes and accessory. Return to the same color to see the same pet.
+## Pick a specific color
 
-Choose **Start slideshow** to generate a color every 5, 10, 30, or 60 seconds using the current color range. Changing the interval restarts the countdown. Choose **Pause slideshow** to keep the current color. Hiding the tab or starting either game stops playback until you start it again. With reduced motion enabled, colors change without fading.
+Outside Rainbow Hunt, you can enter a color or sample one from an image.
 
-Use **Back** and **Forward** to revisit the last 30 colors in this tab, including the current color and any custom colors you applied. Going back and generating or applying a color replaces the forward history. Browsing keeps your selected format and leaves Rainbow Hunt progress unchanged. Reloading starts a fresh history.
+- Paste a value into **Custom color** and press Enter or click **Apply**. Your display format stays the same.
+- Open **Pick a color from an image**, choose a local PNG or JPEG, and tap a pixel. The image stays on your device.
+- The picker adds the pixel's RGB color to history at full opacity. It skips fully transparent pixels.
 
-Choose **Save favorite** to keep the current color in this browser. Favorites appear newest first. Select a swatch to return to that color, or use **×** to remove it. **Remove favorite** removes the current color without changing the background. Selecting a different favorite adds it to history without counting as a Rainbow Hunt roll. If storage is unavailable, changes last only until you reload or close the page.
+These values all give you the same blue.
 
-Outside Rainbow Hunt, paste a HEX, RGB, or HSL value into **Custom color** and press Enter or **Apply**. For example, `369`, `#336699`, `rgb(51 102 153)`, and `hsl(210 50% 40%)` all give the same background. HEX accepts three or six digits with an optional `#`. RGB and HSL accept spaces or commas between components. Your selected output format stays the same.
+- HEX accepts three or six digits with an optional `#`, like `369` or `#336699`.
+- RGB and HSL accept spaces or commas, like `rgb(51 102 153)` or `hsl(210, 50%, 40%)`.
 
-Open **Pick a color from an image** outside Rainbow Hunt and choose a local PNG or JPEG. Tap a pixel to add its RGB color to history at full opacity. Fully transparent pixels leave the current color unchanged. The image stays on your device.
+## Paint names and pixel pets
 
-Press **C** or use the copy button to copy the displayed value, such as `#336699`, `rgb(51 102 153)`, or `hsl(210 50% 40%)`. A checkmark confirms success. If clipboard access fails, the page selects the code so you can copy it manually. Copying never changes the color or adds a roll.
+- Expand **Paint name** to see the color's nickname. For example, `#808080` is always _Slightly Damp Newspaper_. Changing formats keeps the name, and copying the code leaves it out.
+- Look in the top-left corner for your pixel pet. The three pairs of hex digits determine its shape, eyes, and accessory. Return to the same color to see the same pet.
 
-Choose **Copy link** to share the current color in any display format. Opening a link like [#336699](https://random-colors.andrewusher.dev/#336699) starts a fresh history with that shade. If copying fails, copy the selected URL manually.
+## Slideshow
 
-The C shortcut skips editable fields and ignores modifier keys and held-key repeats. Ctrl+C and Cmd+C still copy your selection.
+- Choose **Start slideshow** to roll a color from the current range every 5, 10, 30, or 60 seconds.
+- Changing the interval restarts the countdown. With reduced motion enabled, colors change without fading.
+- Choose **Pause slideshow** to keep the current color. Hiding the tab or starting a game also stops playback. Start it again when you're ready.
 
-Open **Download wallpaper** and choose **Portrait** (2304 × 4096 px) or **Landscape** (4096 × 2304 px). The PNG contains only the current color. Its filename includes the hex digits and dimensions, such as `336699-2304x4096.png`.
+## History and favorites
 
-Open **Witch’s cauldron** and save the current color as your first ingredient. Roll or choose another color, then move **Mix** to adjust its share from 0% to 100%. **Apply potion** adds the blended color to history and resets the recipe.
+- Use **Back** and **Forward** to browse up to 30 colors in this tab, including the current color and custom colors. Browsing keeps your format and hunt progress.
+- Rolling or applying a color after going back replaces the forward history. Reloading clears history.
+- Choose **Save favorite** to save a color in this browser. Favorites appear newest first. Without local storage, changes last until you reload or close the page.
+- Select a different swatch to add that color to history without using a hunt roll.
+- Click **×** on a swatch or choose **Remove favorite** for the current color. Both leave the background unchanged.
 
-Open **Preview gradient** to blend the current color with a second color. Adjust the angle, then copy the CSS declaration or download a portrait or landscape PNG. The gradient keeps the selected angle and scales to fill the chosen dimensions. Closing the panel keeps your current color and history intact.
+## Mix two colors
+
+- Open **Witch’s cauldron** and save the current color as your first ingredient.
+- Roll or choose a second color. Move **Mix** to set its share from 0% to 100%.
+- Choose **Apply potion** to add the blend to history and reset the recipe.
+
+## Wallpapers and gradients
+
+- Open **Download wallpaper** to save a solid-color PNG in portrait (2304 × 4096 px) or landscape (4096 × 2304 px). The filename includes the hex code and dimensions, like `336699-2304x4096.png`.
+- Open **Preview gradient** to blend the current color with a second color. Set the angle, then copy the CSS declaration or download a portrait or landscape PNG.
+- The gradient fills the image at your chosen angle. Closing the preview leaves your color and history unchanged.
 
 ## Guess the Hex
 
-Choose **Start Guess the Hex** and pick the code that matches the background. Your first guess locks in each round and reveals the answer. After five rounds, see your score and choose **Play again** or **Exit**. The game uses the full color range and leaves your generator history unchanged.
+- Choose **Start Guess the Hex** and pick the code that matches the background. Your first guess is final and reveals the answer.
+- After five rounds, check your score and choose **Play again** or **Exit**.
+- The game uses the full color range and leaves your history unchanged.
 
 ## Rainbow Hunt
 
-Select **Start Rainbow Hunt** to collect seven stripes. Only new rolls during a hunt count. The first matching color fills each stripe. **Still needed** lists the remaining stripes in rainbow order. Duplicates and misses add to your roll count without changing the list.
+- Choose **Start Rainbow Hunt** to collect seven stripes in as few rolls as possible.
+- Only new rolls count. The first matching color fills each stripe. Duplicates and misses still count as rolls.
+- Check **Still needed** for the remaining stripes in rainbow order.
+- Choose **Exit** to pause or **Restart** to clear the hunt after confirmation. With local storage, this browser saves your progress and best roll count.
 
-Open **Color guide** for the hue ranges and your collected hex codes. After a roll, the guide shows its hex code, hue, saturation, lightness, and any limits it missed. Grayscale colors have no defined hue. Each HSL hue range includes its starting angle and excludes its end. Colors below 30% saturation are too muted to collect. Lightness must be between 15% and 85%, inclusive.
+### Which colors count?
 
-Open **Rainbow gallery** to revisit your 10 most recent wins in this browser, newest first. Expand a result to see its stripes and hex codes. Clearing the gallery requires confirmation and keeps your hunt and personal best intact. If storage is unavailable, new wins last only for this session.
+Open **Color guide** to see each stripe's hue range and collected hex code. After each roll, the guide shows the hex code, HSL values, and any limits the color missed.
 
-**Exit** pauses an unfinished hunt. **Restart** clears it after confirmation. After winning, choose **Download rainbow PNG** to save a 2400 × 1600 image of your seven stripes, hex codes, and final roll count. **Hunt Again** starts a fresh rainbow and **Exit** returns to the generator. Your progress and lowest roll count are saved in this browser when local storage is available.
+- Hue ranges include the starting angle and exclude the ending angle. Grayscale colors have no defined hue.
+- Saturation must be at least 30%.
+- Lightness must be between 15% and 85%, inclusive.
+
+### After a win
+
+- Choose **Download rainbow PNG** to save a 2400 × 1600 image with your stripes, hex codes, and roll count.
+- Choose **Hunt Again** for a new rainbow or **Exit** to return to the generator.
+- Open **Rainbow gallery** to see your 10 most recent wins in this browser, newest first. Expand a win to see its stripes and codes. Without local storage, new wins last only for this session.
+- Clearing the gallery requires confirmation and keeps your hunt and personal best intact.
 
 ### Daily Rainbow Hunt
 
-Choose **Start Daily Rainbow Hunt** to play the displayed UTC date. Everyone gets the same colors in the same order, regardless of range filters. Since stripes are collected automatically, everyone who finishes a given date gets the same roll count.
-
-**Exit** lets you switch between daily and standard hunts. This browser saves each daily run separately when local storage is available. At midnight UTC you can start the new challenge or continue an unfinished one. You can revisit today’s completed result for the rest of the UTC day. Daily runs leave your standard personal best and gallery unchanged.
+- Choose **Start Daily Rainbow Hunt** for the displayed UTC date. Everyone gets the same sequence regardless of range filters. Stripes fill automatically, so everyone who finishes gets the same roll count.
+- Use **Exit** to switch between daily and standard hunts. With local storage, this browser saves each daily run separately.
+- You can revisit today's result until midnight UTC. When the date changes, start the new challenge or continue an unfinished one.
+- Daily runs leave your standard personal best and gallery unchanged.
 
 ## Run locally
 
-With Node.js 24 and pnpm 12 installed, run these commands from the project root.
+Install Node.js 24 and pnpm 12, then run these commands from the project root.
 
 ```sh
 pnpm install
 pnpm dev
 ```
 
-Open the local URL that Vite prints in your terminal. The React component in [src/App.tsx](src/App.tsx) handles color changes and uses Tailwind classes for the layout.
+Open the URL Vite prints in your terminal. [src/App.tsx](src/App.tsx) handles color changes and uses Tailwind classes for the layout.
 
-## Check your changes
+### Check your changes
 
-Run `pnpm test` for the Vitest suite. Run `pnpm typecheck` to check TypeScript and `pnpm lint` to run Oxlint.
+- `pnpm test` runs the Vitest suite.
+- `pnpm typecheck` checks TypeScript.
+- `pnpm lint` runs Oxlint.
+- `pnpm format:check` lists files that need formatting.
+- `pnpm format` applies Oxfmt's changes.
 
-Use `pnpm format:check` to see which files need formatting. Run `pnpm format` to apply Oxfmt's changes.
+### Build and preview
 
-## Preview the production build
-
-```sh
-pnpm build
-pnpm preview
-```
-
-The build checks TypeScript before Vite writes the site to `dist/`. To publish the site, serve the contents of that directory.
+- `pnpm build` checks TypeScript and builds the site in `dist/` with Vite.
+- `pnpm preview` serves the build locally.
+- To publish the site, serve the contents of `dist/`.
