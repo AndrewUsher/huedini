@@ -1,3 +1,4 @@
+import { Analytics } from "@vercel/analytics/react";
 import { Button } from "@/components/glass/button";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/glass/tabs";
 import { useDaily } from "./daily";
@@ -265,6 +266,7 @@ export function App() {
           />
         </TabsContent>
       </Tabs>
+      <Analytics />
     </main>
   );
 }
