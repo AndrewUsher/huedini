@@ -636,6 +636,16 @@ it.each(["image/png", "image/jpeg"])("samples scaled local %s pixels into histor
   expect(screen.getByText("#0180ff")).toBeTruthy();
   fireEvent.click(screen.getByText("Back"));
   expect(screen.getByText("#123456")).toBeTruthy();
+  fireEvent.focus(image);
+  fireEvent.keyDown(image, { key: "ArrowRight" });
+  fireEvent.keyDown(image, { key: "ArrowUp" });
+  expect(screen.getByText("Pixel 537, 268: #0180ff")).toBeTruthy();
+  expect(screen.getByText("#123456")).toBeTruthy();
+  fireEvent.keyDown(image, { key: "Enter" });
+  fireEvent.keyDown(image, { key: "Enter", repeat: true });
+  expect(screen.getByText("#0180ff")).toBeTruthy();
+  fireEvent.click(screen.getByText("Back"));
+  expect(screen.getByText("#123456")).toBeTruthy();
   fireEvent.click(screen.getByText("Remove image"));
   expect(revoke).toHaveBeenCalledWith("blob:photo");
 });
