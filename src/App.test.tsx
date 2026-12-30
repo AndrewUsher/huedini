@@ -1178,3 +1178,17 @@ it("restores a removed favorite at its original index", () => {
   fireEvent.click(screen.getByText("Undo"));
   expect(localStorage.getItem("color-favorites")).toBe(original);
 });
+it("cycles favorites in order and stops when only one remains", () => {
+  vi.useFakeTimers();
+  history.replaceState(null, "", "/#abcdef");
+  localStorage.setItem("color-favorites", '["#112233","#445566"]');
+  render(<App />);
+  fireEvent.click(screen.getByLabelText("Play favorites"));
+  fireEvent.click(screen.getByText("Start slideshow"));
+  for (const hex of ["#112233", "#445566", "#112233"]) {
+    act(() => vi.advanceTimersByTime(5000));
+    expect(screen.getByText(hex)).toBeTruthy();
+  }
+  fireEvent.click(screen.getByText("Remove favorite"));
+  expect(screen.getByText("Start slideshow").hasAttribute("disabled")).toBe(true);
+});

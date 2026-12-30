@@ -14,7 +14,7 @@ import { ColorRange, randomColor, rangeError, unrestricted } from "./ColorRange"
 import { ContrastChecker } from "./ContrastChecker";
 import { GradientPreview } from "./GradientPreview";
 import { WallpaperDownload } from "./WallpaperDownload";
-import { Favorites } from "./Favorites";
+import { useFavorites, Favorites } from "./Favorites";
 import { CustomColor } from "./CustomColor";
 import { ColorCode } from "./ColorCode";
 import { saveHunt } from "./hunt";
@@ -35,6 +35,7 @@ function restoreFormat(): Format {
 }
 
 export function App() {
+  const favorites = useFavorites();
   const copyButton = useRef<HTMLButtonElement>(null);
   const [{ colors, index }, setHistory] = useState(() => ({
     colors: [/^#[0-9a-f]{6}$/i.test(location.hash) ? location.hash.toLowerCase() : randomColor()],
@@ -224,8 +225,16 @@ export function App() {
           </Button>
         )}
         <TabsContent value="Color" forceMount hidden={tab !== "Color"}>
-          <Favorites color={color} onSelect={addColor} />
-          {!hunt.active && <Slideshow onAdvance={roll} disabled={!!error} />}
+          <Favorites favorites={favorites} color={color} onSelect={addColor} />
+          {!hunt.active && (
+            <Slideshow
+              onAdvance={roll}
+              disabled={!!error}
+              favorites={favorites.colors}
+              color={color}
+              onSelect={addColor}
+            />
+          )}
           {!hunt.active && <CustomColor onApply={addColor} />}
           {!date && <ColorRange limits={limits} onChange={setLimits} error={error} />}
           {!hunt.active && <ImagePicker onApply={addColor} />}

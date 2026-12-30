@@ -3,11 +3,12 @@ import { useEffect, useRef, useState } from "react";
 import { favoriteKey, decode, restoreFavorites, saveFavorites } from "./favoriteStorage";
 
 type Props = {
+  favorites: ReturnType<typeof useFavorites>;
   color: string;
   onSelect: (color: string) => void;
 };
 
-export function Favorites({ color, onSelect }: Props) {
+export function useFavorites() {
   const [{ colors, sessionOnly }, setFavorites] = useState(restoreFavorites);
   const [removed, setRemoved] = useState<{ hex: string; index: number }>();
   useEffect(() => {
@@ -21,6 +22,10 @@ export function Favorites({ color, onSelect }: Props) {
     window.addEventListener("storage", sync);
     return () => window.removeEventListener("storage", sync);
   }, [sessionOnly]);
+  return { colors, sessionOnly, setFavorites, removed, setRemoved };
+}
+export function Favorites({ color, onSelect, favorites }: Props) {
+  const { colors, sessionOnly, setFavorites, removed, setRemoved } = favorites;
   const toggleButton = useRef<HTMLButtonElement>(null);
   const saved = colors.includes(color);
 

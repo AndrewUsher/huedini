@@ -8,10 +8,28 @@ import {
 } from "@/components/glass/select";
 import { useEffect, useEffectEvent, useState } from "react";
 
-export function Slideshow({ onAdvance, disabled }: { onAdvance: () => void; disabled: boolean }) {
+export function Slideshow({
+  onAdvance,
+  disabled: invalid,
+  favorites,
+  color,
+  onSelect,
+}: {
+  onAdvance: () => void;
+  disabled: boolean;
+  favorites: string[];
+  color: string;
+  onSelect: (hex: string) => void;
+}) {
+  const [saved, setSaved] = useState(false);
+  const disabled = saved ? favorites.length < 2 : invalid;
   const [running, setRunning] = useState(false);
   const [seconds, setSeconds] = useState(5);
-  const advance = useEffectEvent(onAdvance);
+  const advance = useEffectEvent(() => {
+    if (saved) onSelect(favorites[(favorites.indexOf(color) + 1) % favorites.length]);
+    else onAdvance();
+  });
+  if (running && saved && favorites.length < 2) setRunning(false);
 
   useEffect(() => {
     if (!running) return;
@@ -33,6 +51,19 @@ export function Slideshow({ onAdvance, disabled }: { onAdvance: () => void; disa
 
   return (
     <div className="mx-auto mt-2 flex flex-wrap justify-center gap-2">
+      {(favorites.length >= 2 || saved) && (
+        <label className="flex w-full items-center justify-center gap-2 text-sm">
+          <input
+            type="checkbox"
+            checked={saved}
+            onChange={(event) => {
+              setRunning(false);
+              setSaved(event.target.checked);
+            }}
+          />
+          Play favorites {favorites.length < 2 ? "(save at least two)" : ""}
+        </label>
+      )}
       <Button
         variant="glass"
         type="button"
