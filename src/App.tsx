@@ -156,7 +156,7 @@ export function App() {
         onClick={roll}
         className="mb-3 h-14 w-full max-w-[26rem] text-2xl"
       >
-        Click Me
+        Generate color
       </Button>
       <p className="mb-5 compact:group-data-[playing=true]:mb-4 text-2xl">
         {finished

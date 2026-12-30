@@ -168,7 +168,7 @@ test("daily streaks count consecutive UTC dates and survive refresh", async ({ p
     await page.reload();
     await tab(page, "Games");
     await button(page, "Start Daily Rainbow Hunt · " + date + " UTC").click();
-    const roll = button(page, "Click Me");
+    const roll = button(page, "Generate color");
     for (let i = 0; i < 150 && (await roll.isEnabled()); i++) await roll.press("Enter");
     await expect(roll).toBeDisabled();
     if (date === "2026-12-31")
@@ -189,7 +189,7 @@ test("gallery exports the original rainbow", async ({ page }) => {
     await page.evaluate((value) => {
       Math.random = () => Number.parseInt(value, 16) / 0x1000000;
     }, hex);
-    await button(page, "Click Me").click();
+    await button(page, "Generate color").click();
   }
   await button(page, "Copy rainbow CSS").click();
   await expect.poll(() => clipboard(page)).toContain("#ff00ff");

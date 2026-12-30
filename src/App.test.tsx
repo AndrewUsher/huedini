@@ -99,7 +99,7 @@ it("selects only the code when copying fails and clears feedback on roll", async
   expect(window.getSelection()?.toString()).toBe(code.textContent);
   expect(code.isConnected).toBe(true);
   expect(screen.getByText(/Copy failed/)).toBeTruthy();
-  await user.click(screen.getByText("Click Me"));
+  await user.click(screen.getByText("Generate color"));
   expect(screen.queryByText(/Copy failed/)).toBeNull();
 });
 
@@ -118,7 +118,7 @@ it("clears success and ignores late failures after a roll", async () => {
       }),
   );
   await user.click(copyButton());
-  await user.click(screen.getByText("Click Me"));
+  await user.click(screen.getByText("Generate color"));
   await act(async () => reject());
   expect(screen.queryByText(/^Copied|Copy failed/)).toBeNull();
   expect(window.getSelection()?.toString()).toBe("");
@@ -197,7 +197,7 @@ it("keeps the format across rolls and remounts", async () => {
   const view = render(<App />);
   await user.click(screen.getByText("RGB"));
   expect(screen.getByText("rgb(0 0 0)")).toBeTruthy();
-  await user.click(screen.getByText("Click Me"));
+  await user.click(screen.getByText("Generate color"));
   expect(screen.getByText("rgb(128 0 0)")).toBeTruthy();
   view.unmount();
   render(<App />);
@@ -258,7 +258,7 @@ it("keeps edits local until a valid hex submission and leaves shortcuts alone", 
   await user.keyboard("{Enter}");
   expect(screen.getByText("#33cc99")).toBeTruthy();
   expect(main.style.backgroundColor).toBe("rgb(51, 204, 153)");
-  await user.click(screen.getByText("Click Me"));
+  await user.click(screen.getByText("Generate color"));
   expect(screen.getByText("#800000")).toBeTruthy();
 });
 
@@ -301,7 +301,7 @@ it("revisits colors in the selected format without generating or counting hunt r
   await user.type(screen.getByRole("textbox", { name: /Custom color/ }), "369{Enter}");
   selectTab("Games");
   await user.click(screen.getByText("Start Rainbow Hunt"));
-  await user.click(screen.getByText("Click Me"));
+  await user.click(screen.getByText("Generate color"));
   await user.click(screen.getByText("RGB"));
   random.mockClear();
   await user.click(back);
@@ -325,7 +325,7 @@ it("keeps 30 entries and replaces the forward branch on a new roll", () => {
   expect(screen.getByText("#000001")).toBeTruthy();
   expect(back.disabled).toBe(true);
   expect(forward.disabled).toBe(false);
-  fireEvent.click(screen.getByText("Click Me"));
+  fireEvent.click(screen.getByText("Generate color"));
   expect(screen.getByText("#00001f")).toBeTruthy();
   expect(forward.disabled).toBe(true);
   fireEvent.click(back);
@@ -337,7 +337,7 @@ it("restores newest favorites first and persists both ways of removing them", as
   vi.spyOn(Math, "random").mockReturnValueOnce(0).mockReturnValue(0.5);
   const view = render(<App />);
   await user.click(screen.getByText("Save favorite"));
-  await user.click(screen.getByText("Click Me"));
+  await user.click(screen.getByText("Generate color"));
   await user.click(screen.getByText("Save favorite"));
   view.unmount();
   render(<App />);
@@ -401,7 +401,7 @@ it("opens a shared shade and copies the current shade in hex without navigating"
   render(<App />);
   expect(screen.getByText("#00abcd")).toBeTruthy();
   await user.click(screen.getByText("RGB"));
-  await user.click(screen.getByText("Click Me"));
+  await user.click(screen.getByText("Generate color"));
   await user.click(screen.getByText("Copy link"));
   expect(await navigator.clipboard.readText()).toBe(location.origin + "/colors/?a=1#000000");
   expect(location.hash).toBe("#00AbCd");
@@ -433,7 +433,7 @@ it("checks both AA sizes as the text and background colors change", () => {
   expect(screen.getByText("Contrast ratio 4:1")).toBeTruthy();
   expect(screen.getByText("Normal text (AA) · Fail")).toBeTruthy();
   expect(screen.getByText("Large text (AA) · Pass")).toBeTruthy();
-  fireEvent.click(screen.getByText("Click Me"));
+  fireEvent.click(screen.getByText("Generate color"));
   expect(preview.style.backgroundColor).toBe(preview.style.color);
   expect(screen.getByText("Contrast ratio 1:1")).toBeTruthy();
   expect(screen.getByText("Large text (AA) · Fail")).toBeTruthy();
@@ -451,7 +451,7 @@ it("uses current limits for click and Space, wraps hue and resets to RGB", () =>
   set("saturation from", "100");
   set("lightness from", "50");
   set("lightness to", "50");
-  fireEvent.click(screen.getByText("Click Me"));
+  fireEvent.click(screen.getByText("Generate color"));
   expect(screen.getByText("#ff00ff")).toBeTruthy();
   random.mockReturnValue(0.5);
   fireEvent.keyDown(document.body, { key: " " });
@@ -482,7 +482,7 @@ it("keeps the original and its harmony in hex across rolls and history", async (
   await user.click(selector);
   await user.click(screen.getByRole("option", { name: "Triadic" }));
   expect(swatches()).toBe("Original\n#ff0000-120°\n#0000ff+120°\n#00ff00");
-  await user.click(screen.getByText("Click Me"));
+  await user.click(screen.getByText("Generate color"));
   expect(swatches()).toBe("Original\n#800000-120°\n#000080+120°\n#008000");
   await user.click(screen.getByText("Back"));
   expect(swatches()).toContain("Original\n#ff0000");
@@ -745,7 +745,7 @@ it("keeps the optional paint name separate from the formatted code", async () =>
   expect(caption.textContent).toBe("Slightly Damp Newspaper");
   await user.click(screen.getByRole("button", { name: "Copy rgb code" }));
   expect(write).toHaveBeenCalledWith("rgb(128 128 128)");
-  await user.click(screen.getByText("Click Me"));
+  await user.click(screen.getByText("Generate color"));
   expect(toggle.closest("details")?.open).toBe(true);
   expect(caption.textContent).toBe("Midnight Newspaper");
   await user.click(screen.getByText("Back"));
@@ -764,7 +764,7 @@ it("restores the pixel pet when revisiting a color", async () => {
   const pet = paths();
   await user.click(screen.getByText("RGB"));
   expect(paths()).toEqual(pet);
-  await user.click(screen.getByText("Click Me"));
+  await user.click(screen.getByText("Generate color"));
   expect(paths()).not.toEqual(pet);
   await user.click(screen.getByText("Back"));
   expect(paths()).toEqual(pet);
@@ -819,7 +819,7 @@ it("brews a saved ingredient with a new roll and adds the potion to history", ()
   render(<App />);
   selectTab("Palette");
   fireEvent.click(screen.getByText("Save first ingredient"));
-  fireEvent.click(screen.getByText("Click Me"));
+  fireEvent.click(screen.getByText("Generate color"));
   expect(screen.getByText("Potion #808080")).toBeTruthy();
   const slider = screen.getByRole("slider", { name: "Mix" });
   for (let i = 0; i < 25; i++) fireEvent.keyDown(slider, { key: "ArrowLeft" });
@@ -839,12 +839,12 @@ it("tracks missing stripes across hits, duplicates, misses, resume, refresh and 
   selectTab("Games");
   fireEvent.click(screen.getByText("Start Rainbow Hunt"));
   expect(screen.getByText(all)).toBeTruthy();
-  fireEvent.click(screen.getByText("Click Me"));
+  fireEvent.click(screen.getByText("Generate color"));
   expect(screen.getByText(remaining)).toBeTruthy();
-  fireEvent.click(screen.getByText("Click Me"));
+  fireEvent.click(screen.getByText("Generate color"));
   expect(screen.getByText(remaining)).toBeTruthy();
   random.mockReturnValue(0);
-  fireEvent.click(screen.getByText("Click Me"));
+  fireEvent.click(screen.getByText("Generate color"));
   expect(screen.getByText(remaining)).toBeTruthy();
   fireEvent.click(screen.getByText("Exit"));
   expect(screen.queryByText(remaining)).toBeNull();
@@ -865,11 +865,11 @@ it("replaces the last missing stripe with the victory message", () => {
   fireEvent.click(screen.getByText("Start Rainbow Hunt"));
   for (const rgb of [0xff0000, 0xff8000, 0xffff00, 0x00ff00, 0x0000ff, 0x8000ff]) {
     random.mockReturnValue(rgb / 0x1000000);
-    fireEvent.click(screen.getByText("Click Me"));
+    fireEvent.click(screen.getByText("Generate color"));
   }
   expect(screen.getByText("Still needed: Violet")).toBeTruthy();
   random.mockReturnValue(0xff00ff / 0x1000000);
-  fireEvent.click(screen.getByText("Click Me"));
+  fireEvent.click(screen.getByText("Generate color"));
   expect(screen.queryByText(/^Still needed/)).toBeNull();
   expect(screen.getByText("Rainbow Complete!")).toBeTruthy();
 });
@@ -883,7 +883,7 @@ it("explains the last hunt roll without rounding misses into the eligible range"
   expect(screen.queryByText(/Last roll/)).toBeNull();
   function roll(hex: string) {
     random.mockReturnValue(parseInt(hex, 16) / 0x1000000);
-    fireEvent.click(screen.getByText("Click Me"));
+    fireEvent.click(screen.getByText("Generate color"));
     expect(screen.getByText("Last roll · #" + hex)).toBeTruthy();
   }
   roll("9a5353");
@@ -936,7 +936,7 @@ it("downloads the same winning rainbow during celebration, after extra rolls and
   const colors = ["#ff0000", "#ff8000", "#ffff00", "#00ff00", "#0000ff", "#8000ff", "#ff00ff"];
   function roll(hex: string) {
     random.mockReturnValue(parseInt(hex.slice(1), 16) / 0x1000000);
-    fireEvent.click(screen.getByText("Click Me"));
+    fireEvent.click(screen.getByText("Generate color"));
   }
   ["#000000", ...colors.slice().reverse()].forEach(roll);
   const saved = localStorage.getItem("rainbow-hunt-v1");
@@ -968,7 +968,7 @@ function playRainbow() {
   const random = vi.spyOn(Math, "random");
   for (const hex of winningColors.slice().reverse()) {
     random.mockReturnValue(parseInt(hex.slice(1), 16) / 0x1000000);
-    fireEvent.click(screen.getByText("Click Me"));
+    fireEvent.click(screen.getByText("Generate color"));
   }
 }
 
@@ -977,7 +977,7 @@ it("keeps tied wins once each and clears only the gallery after confirmation", (
   selectTab("Games");
   fireEvent.click(screen.getByText("Start Rainbow Hunt"));
   playRainbow();
-  fireEvent.click(screen.getByText("Click Me"));
+  fireEvent.click(screen.getByText("Generate color"));
   app.unmount();
   render(<App />);
   expect(screen.getByText("Rainbow gallery (1)")).toBeTruthy();
@@ -994,7 +994,7 @@ it("keeps tied wins once each and clears only the gallery after confirmation", (
   );
   selectTab("Games");
   fireEvent.click(screen.getByText("Start Rainbow Hunt"));
-  fireEvent.click(screen.getByText("Click Me"));
+  fireEvent.click(screen.getByText("Generate color"));
   const saved = localStorage.getItem("rainbow-hunt-v1");
   fireEvent.click(screen.getByText("Clear gallery"));
   fireEvent.click(screen.getByText("Cancel"));
@@ -1047,28 +1047,28 @@ it("preserves daily and standard rolls through mode changes, refresh and UTC mid
   const click = (label: string) => fireEvent.click(screen.getByText(label));
   selectTab("Games");
   click("Start Rainbow Hunt");
-  click("Click Me");
+  click("Generate color");
   click("Exit");
   const standard = localStorage.getItem("rainbow-hunt-v1");
   click("Start Daily Rainbow Hunt · 2026-12-31 UTC");
-  click("Click Me");
+  click("Generate color");
   expect(screen.getByText("#3f3f64")).toBeTruthy();
   click("Exit");
   click("Resume Rainbow Hunt");
   expect(screen.getByText("1 roll")).toBeTruthy();
   click("Exit");
   click("Resume Daily Rainbow Hunt · 2026-12-31 UTC");
-  click("Click Me");
+  click("Generate color");
   expect(screen.getByText("#e372dd")).toBeTruthy();
   app.unmount();
   render(<App />);
   act(() => vi.advanceTimersByTime(1000));
   expect(screen.getByText("Daily Rainbow Hunt · 2026-12-31 UTC")).toBeTruthy();
   click("Start Daily Rainbow Hunt · 2027-01-01 UTC");
-  click("Click Me");
+  click("Generate color");
   expect(screen.getByText("#080f40")).toBeTruthy();
   click("Resume Daily Rainbow Hunt · 2026-12-31 UTC");
-  click("Click Me");
+  click("Generate color");
   expect(screen.getByText("#dff533")).toBeTruthy();
   expect(localStorage.getItem("rainbow-hunt-v1")).toBe(standard);
 });
@@ -1083,7 +1083,7 @@ it("retains a completed daily without replacing a standard best or adding a gall
   fireEvent.click(screen.getByText("Exit"));
   const standard = localStorage.getItem("rainbow-hunt-v1");
   fireEvent.click(screen.getByText("Start Daily Rainbow Hunt · 2027-01-01 UTC"));
-  const roll = screen.getByText("Click Me") as HTMLButtonElement;
+  const roll = screen.getByText("Generate color") as HTMLButtonElement;
   for (let i = 0; i < 100 && !roll.disabled; i++) fireEvent.click(roll);
   expect(roll.disabled).toBe(true);
   const result = screen.getByText(/You collected all 7 colors/).textContent;
@@ -1149,7 +1149,7 @@ it.each([
 it("jumps between duplicate history entries without discarding forward entries", () => {
   vi.spyOn(Math, "random").mockReturnValue(0);
   render(<App />);
-  const roll = screen.getByText("Click Me");
+  const roll = screen.getByText("Generate color");
   for (let i = 0; i < 31; i++) fireEvent.click(roll);
   fireEvent.click(screen.getByText("Recent colors (30)"));
   const entries = screen.getAllByRole("button", { name: /^History / });

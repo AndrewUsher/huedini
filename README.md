@@ -1,6 +1,6 @@
 # Huedini
 
-[Open the generator](https://huedini.andrewusher.dev/) to get a random background color. Click **Click Me** or press Space to roll another.
+[Open the generator](https://huedini.andrewusher.dev/) to get a random background color. Click **Generate color** or press Space to roll another.
 
 Use **Color** to sample an image or save favorites, **Palette** to explore harmonies and contrast, **Export** to share gradients or download wallpapers, and **Games** to test your eye.
 
