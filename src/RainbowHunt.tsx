@@ -1,6 +1,7 @@
 import { Card } from "@/components/glass/card";
 import { Button } from "@/components/glass/button";
 import { Rainbow } from "./Rainbow";
+import { RainbowCopy } from "./RainbowCopy";
 import { RainbowDownload } from "./RainbowDownload";
 import { useState, useRef, type Dispatch } from "react";
 import {
@@ -171,10 +172,13 @@ export function RainbowHunt({
         </p>
       )}
       {complete && (
-        <RainbowDownload
-          colors={hunt.colors.filter((color) => color !== null)}
-          rolls={hunt.rolls}
-        />
+        <>
+          <RainbowCopy colors={hunt.colors.filter((color) => color !== null)} />
+          <RainbowDownload
+            colors={hunt.colors.filter((color) => color !== null)}
+            rolls={hunt.rolls}
+          />
+        </>
       )}
       <div className="mt-4 flex flex-wrap items-center justify-center border-t border-[#ffffff30] pt-[0.65rem]">
         {confirm && !complete ? (

@@ -1,3 +1,4 @@
+import { RainbowCopy } from "./RainbowCopy";
 import { Card } from "@/components/glass/card";
 import { Button } from "@/components/glass/button";
 import { useState } from "react";
@@ -42,6 +43,7 @@ export function RainbowGallery({ wins, failed, onClear }: Props) {
                   </span>
                 </summary>
                 <Rainbow colors={colors} />
+                <RainbowCopy colors={colors} />
                 <ul className="grid grid-cols-2 gap-2 pb-4">
                   {colors.map((hex, index) => (
                     <li key={hex}>
