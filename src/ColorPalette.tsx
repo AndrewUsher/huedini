@@ -15,7 +15,13 @@ const harmonies = {
   Triadic: [0, -120, 120],
 };
 
-export function ColorPalette({ color }: { color: string }) {
+export function ColorPalette({
+  color,
+  onSelect,
+}: {
+  color: string;
+  onSelect: (hex: string) => void;
+}) {
   const [harmony, setHarmony] = useState<keyof typeof harmonies>("Complementary");
   const { hue, delta, sum } = colorMetrics(color);
   const saturation = delta ? delta / Math.min(sum, 510 - sum) : 0;
@@ -56,10 +62,14 @@ export function ColorPalette({ color }: { color: string }) {
           return (
             <li
               key={shift}
-              className="flex-1 whitespace-pre-line py-6 leading-6"
+              className="flex-1 whitespace-pre-line leading-6"
               style={{ backgroundColor: hex, color: textColor(hex) }}
             >
-              {`${label}\n${hex}`}
+              <button
+                className="w-full py-6 enabled:cursor-pointer focus-visible:-outline-offset-4"
+                disabled={hex === color}
+                onClick={() => onSelect(hex)}
+              >{`${label}\n${hex}`}</button>
             </li>
           );
         })}

@@ -212,7 +212,7 @@ export function App() {
           {!hunt.active && <ImagePicker onApply={addColor} />}
         </TabsContent>
         <TabsContent value="Palette" forceMount hidden={tab !== "Palette"}>
-          <ColorPalette color={color} />
+          <ColorPalette color={color} onSelect={addColor} />
           <ColorScale color={color} onSelect={addColor} />
           <ContrastChecker background={color} />
           {!hunt.active && <Cauldron color={color} onApply={addColor} />}
