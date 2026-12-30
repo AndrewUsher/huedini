@@ -182,6 +182,25 @@ export function App() {
           );
         })}
       </div>
+      <details className="mx-auto mt-2 max-w-[26rem]">
+        <summary className="cursor-pointer text-sm">Recent colors ({colors.length})</summary>
+        <ol className="mt-2 flex flex-wrap justify-center gap-2">
+          {colors.map((hex, i) => (
+            <li key={i}>
+              <button
+                aria-label={`History ${i + 1}: ${hex}`}
+                aria-current={index === i}
+                title={hex}
+                className="size-11 rounded-lg border border-white ring-black aria-current:ring-2"
+                style={{ backgroundColor: hex, color: textColor(hex) }}
+                onClick={() => setHistory({ colors, index: i })}
+              >
+                {index === i ? "✓" : null}
+              </button>
+            </li>
+          ))}
+        </ol>
+      </details>
       <Tabs value={tab} onValueChange={setTab} className="mx-auto mt-5 max-w-[26rem] pb-8">
         <TabsList aria-label="Color tools" className="w-full">
           {["Color", "Palette", "Export", "Games"].map((name) => (

@@ -1141,3 +1141,15 @@ it.each([
   fireEvent.click(screen.getByText("Use " + expected + " · 21.00:1"));
   expect(input.value).toBe(expected);
 });
+it("jumps between duplicate history entries without discarding forward entries", () => {
+  vi.spyOn(Math, "random").mockReturnValue(0);
+  render(<App />);
+  const roll = screen.getByText("Click Me");
+  for (let i = 0; i < 31; i++) fireEvent.click(roll);
+  fireEvent.click(screen.getByText("Recent colors (30)"));
+  const entries = screen.getAllByRole("button", { name: /^History / });
+  expect(entries).toHaveLength(30);
+  fireEvent.click(entries[5]);
+  fireEvent.click(screen.getByText("Forward"));
+  expect(entries[6].getAttribute("aria-current")).toBe("true");
+});
