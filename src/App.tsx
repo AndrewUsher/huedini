@@ -158,10 +158,10 @@ export function App() {
       >
         Generate color
       </Button>
-      <p className="mb-5 compact:group-data-[playing=true]:mb-4 text-2xl">
+      <p className="mb-4 text-sm">
         {finished
           ? "Daily rainbow complete! Press C to copy"
-          : "Press Space to generate or C to copy"}
+          : "Space to generate, C to copy"}
       </p>
       <ColorCode key={color + format} color={color} format={format} buttonRef={copyButton} />
       <FormatSelector format={format} onChange={changeFormat} />
