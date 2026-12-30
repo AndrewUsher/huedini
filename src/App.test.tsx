@@ -802,7 +802,11 @@ it("locks each hex guess, scores five rounds and resets on replay", () => {
       if (round < 5) fireEvent.click(screen.getByText("Next round"));
     }
     expect(screen.getByText(`Final score ${game === 0 ? 3 : 0} of 5`)).toBeTruthy();
-    if (game === 0) fireEvent.click(screen.getByText("Play again"));
+    expect(screen.getAllByText(/^Your pick/)).toHaveLength(game === 0 ? 2 : 5);
+    if (game === 0) {
+      fireEvent.click(screen.getByText("Play again"));
+      expect(screen.queryByText("Missed rounds")).toBeNull();
+    }
   }
   fireEvent.click(screen.getByText("Exit"));
   expect(screen.getByText("#123456")).toBeTruthy();

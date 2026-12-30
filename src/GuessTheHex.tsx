@@ -24,7 +24,7 @@ const button =
 
 export function GuessTheHex({ onExit }: { onExit: () => void }) {
   const [round, setRound] = useState(newRound);
-  const [results, setResults] = useState<boolean[]>([]);
+  const [results, setResults] = useState<{ answer: string; choice: string }[]>([]);
   const [guess, setGuess] = useState<string | null>(null);
   const answered = guess !== null;
   const roundNumber = results.length + (answered ? 0 : 1);
@@ -58,7 +58,7 @@ export function GuessTheHex({ onExit }: { onExit: () => void }) {
             aria-pressed={guess === color}
             onClick={() => {
               setGuess(color);
-              setResults([...results, color === round.answer]);
+              setResults([...results, { choice: color, answer: round.answer }]);
             }}
           >
             {color}
@@ -73,10 +73,43 @@ export function GuessTheHex({ onExit }: { onExit: () => void }) {
         )}
         {finished && (
           <p>
-            Final score {results.filter(Boolean).length} of {rounds}
+            Final score {results.filter((item) => item.choice === item.answer).length} of {rounds}
           </p>
         )}
       </div>
+      {finished && (
+        <section aria-label="Round review">
+          {results.every((item) => item.choice === item.answer) ? (
+            <p>Perfect score!</p>
+          ) : (
+            <>
+              <h2 className="mb-2 font-semibold">Missed rounds</h2>
+              {results.map(
+                ({ answer, choice }, i) =>
+                  choice !== answer && (
+                    <div key={i} className="mb-2">
+                      <p>Round {i + 1}</p>
+                      <div className="flex flex-wrap justify-center gap-2">
+                        <span
+                          className="rounded-lg p-2"
+                          style={{ backgroundColor: choice, color: textColor(choice) }}
+                        >
+                          Your pick {choice}
+                        </span>
+                        <span
+                          className="rounded-lg p-2"
+                          style={{ backgroundColor: answer, color: textColor(answer) }}
+                        >
+                          Target {answer}
+                        </span>
+                      </div>
+                    </div>
+                  ),
+              )}
+            </>
+          )}
+        </section>
+      )}
       <div className="min-h-12">
         {answered && (
           <Button variant="glass" type="button" autoFocus className={button} onClick={advance}>
