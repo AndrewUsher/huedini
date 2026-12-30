@@ -94,23 +94,10 @@ export function RainbowHunt({
     return (
       <Button
         variant="glass"
-        className={panel + " " + button + " flex items-center gap-[0.65rem] px-[1.2rem]"}
+        className="mt-2 flex min-h-11 w-full cursor-pointer px-5 text-white"
         ref={entry}
         onClick={() => start("open")}
       >
-        <svg aria-hidden="true" width="26" height="16" viewBox="0 0 26 16">
-          {stripes
-            .filter((_, i) => i % 2 === 0)
-            .map(({ sample, name }, i) => (
-              <path
-                key={name}
-                d={`M${1 + i * 3} 14 a${12 - i * 3} ${12 - i * 3} 0 0 1 ${24 - i * 6} 0`}
-                stroke={sample}
-                strokeWidth="2.4"
-                fill="none"
-              />
-            ))}
-        </svg>
         {hunt.rolls ? "Resume" : "Start"} Rainbow Hunt
       </Button>
     );

@@ -260,7 +260,7 @@ export function App() {
               variant="glass"
               type="button"
               onClick={() => setGuessing(true)}
-              className="mt-5 min-h-11 cursor-pointer px-5 text-white"
+              className="mt-4 min-h-11 w-full cursor-pointer px-5 text-white"
             >
               Start Guess the Hex
             </Button>
@@ -286,7 +286,7 @@ export function App() {
                   variant="glass"
                   type="button"
                   key={day}
-                  className="mx-auto my-3 flex h-auto min-h-11 whitespace-normal cursor-pointer px-5 py-2 text-sm text-white"
+                  className="my-3 flex w-full h-auto min-h-11 whitespace-normal cursor-pointer px-5 py-2 text-sm text-white"
                   onClick={() => {
                     daily.open(day);
                     button.current?.focus({ preventScroll: true });
