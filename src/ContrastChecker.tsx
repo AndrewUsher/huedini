@@ -1,12 +1,14 @@
 import { Card } from "@/components/glass/card";
 import { Input } from "@/components/glass/input";
 import { useState } from "react";
-import { contrastRatio } from "./color";
+import { Button } from "@/components/glass/button";
+import { textColor, contrastRatio } from "./color";
 
 export function ContrastChecker({ background }: { background: string }) {
   const [foreground, setForeground] = useState("#000000");
   const ratio = contrastRatio(foreground, background);
 
+  const suggestion = textColor(background) === "black" ? "#000000" : "#ffffff";
   return (
     <Card className="mt-4 block px-4 py-1 text-left">
       <h2 className="py-3 font-medium">Check text contrast</h2>
@@ -31,6 +33,11 @@ export function ContrastChecker({ background }: { background: string }) {
         <p>Normal text (AA) · {ratio >= 4.5 ? "Pass" : "Fail"}</p>
         <p>Large text (AA) · {ratio >= 3 ? "Pass" : "Fail"}</p>
       </div>
+      {ratio < 4.5 && (
+        <Button variant="secondary" className="mb-3" onClick={() => setForeground(suggestion)}>
+          Use {suggestion} · {contrastRatio(suggestion, background).toFixed(2)}:1
+        </Button>
+      )}
     </Card>
   );
 }

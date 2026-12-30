@@ -1108,3 +1108,15 @@ it("copies scale colors in display order", async () => {
     scale.textContent?.match(/#[a-f0-9]{6}/g),
   );
 });
+it.each([
+  ["#ffffff", "#000000"],
+  ["#000000", "#ffffff"],
+])("suggests readable text on %s", (background, expected) => {
+  history.replaceState(null, "", "/" + background);
+  render(<App />);
+  selectTab("Palette");
+  const input = screen.getByLabelText<HTMLInputElement>("Text color");
+  fireEvent.change(input, { target: { value: background } });
+  fireEvent.click(screen.getByText("Use " + expected + " · 21.00:1"));
+  expect(input.value).toBe(expected);
+});
