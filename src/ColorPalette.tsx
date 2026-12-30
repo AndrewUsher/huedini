@@ -64,7 +64,7 @@ export function ColorPalette({
           return (
             <li
               key={shift}
-              className="min-w-18 flex-1 whitespace-pre-line leading-6"
+              className={`min-w-18 flex-1 whitespace-pre-line leading-6 ${harmony === "Square" ? "narrow:basis-1/2" : ""}`}
               style={{ backgroundColor: hex, color: textColor(hex) }}
             >
               <button

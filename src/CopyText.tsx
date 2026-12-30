@@ -1,14 +1,28 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Button } from "@/components/glass/button";
 
-export function CopyText({ label, text }: { label: string; text: string }) {
-  const [result, setResult] = useState<{ text: string; success: boolean }>();
+type CopyProps = { label: string; text: string };
+export function CopyText(props: CopyProps) {
+  return <CopyAction key={props.text} {...props} />;
+}
+
+function selectText(node: HTMLTextAreaElement | null) {
+  node?.select();
+}
+
+function CopyAction({ label, text }: CopyProps) {
+  const [result, setResult] = useState<"copied" | "manual">();
+  useEffect(() => {
+    if (result !== "copied") return;
+    const timer = window.setTimeout(() => setResult(undefined), 2000);
+    return () => window.clearTimeout(timer);
+  }, [result]);
   async function copy() {
     try {
       await navigator.clipboard.writeText(text);
-      setResult({ text, success: true });
+      setResult("copied");
     } catch {
-      setResult({ text, success: false });
+      setResult("manual");
     }
   }
   return (
@@ -16,17 +30,15 @@ export function CopyText({ label, text }: { label: string; text: string }) {
       <Button variant="secondary" onClick={copy}>
         {label}
       </Button>
-      {result?.text === text &&
-        (result.success ? (
+      {result &&
+        (result === "copied" ? (
           <p role="status">Copied!</p>
         ) : (
           <textarea
             aria-label={label + " manually"}
             readOnly
             value={text}
-            ref={(node) => {
-              node?.select();
-            }}
+            ref={selectText}
             className="w-full bg-white text-black"
           />
         ))}

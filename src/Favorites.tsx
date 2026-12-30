@@ -149,7 +149,8 @@ export function Favorites({ color, onSelect, favorites }: Props) {
         {additions && (
           <>
             <p className="max-h-32 overflow-auto">
-              {additions.length} new colors · {additions.join(", ")}
+              {additions.length} new {additions.length === 1 ? "color" : "colors"} ·{" "}
+              {additions.join(", ")}
             </p>
             <Button
               disabled={!additions.length}
