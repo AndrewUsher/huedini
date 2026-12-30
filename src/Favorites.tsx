@@ -9,11 +9,13 @@ type Props = {
 
 export function Favorites({ color, onSelect }: Props) {
   const [{ colors, sessionOnly }, setFavorites] = useState(restoreFavorites);
+  const [removed, setRemoved] = useState<{ hex: string; index: number }>();
   useEffect(() => {
     if (sessionOnly) return;
     function sync(event: StorageEvent) {
       if (event.key !== favoriteKey && event.key !== null) return;
       if (event.storageArea && event.storageArea !== window.localStorage) return;
+      setRemoved(undefined);
       setFavorites({ colors: decode(event.newValue) ?? [], sessionOnly: false });
     }
     window.addEventListener("storage", sync);
@@ -28,6 +30,8 @@ export function Favorites({ color, onSelect }: Props) {
     setFavorites({ colors: next, sessionOnly: sessionOnly || !saveFavorites(next) });
   }
   function toggle(hex: string) {
+    const index = colors.indexOf(hex);
+    setRemoved(index < 0 ? undefined : { hex, index });
     const next = colors.includes(hex) ? colors.filter((item) => item !== hex) : [hex, ...colors];
     update(next);
   }
@@ -44,6 +48,23 @@ export function Favorites({ color, onSelect }: Props) {
         <span aria-hidden="true">{saved ? "★" : "☆"} </span>
         {saved ? "Remove favorite" : "Save favorite"}
       </Button>
+      {removed && !colors.includes(removed.hex) && (
+        <div className="glass mt-2 rounded-control text-sm" role="status">
+          Removed {removed.hex}{" "}
+          <Button
+            variant="ghost"
+            onClick={() => {
+              const next = [...colors];
+              next.splice(removed.index, 0, removed.hex);
+              update(next);
+              setRemoved(undefined);
+              toggleButton.current?.focus();
+            }}
+          >
+            Undo
+          </Button>
+        </div>
+      )}
       {sessionOnly && (
         <p role="status" className="glass rounded-control mt-2 p-2 text-sm">
           Storage unavailable. Changes to favorites last only for this session.

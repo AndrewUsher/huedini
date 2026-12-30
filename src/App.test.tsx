@@ -1170,3 +1170,11 @@ it("reflects remote favorites without writing them back", () => {
   expect(screen.getByText("Save favorite")).toBeTruthy();
   expect(save).not.toHaveBeenCalled();
 });
+it("restores a removed favorite at its original index", () => {
+  const original = '["#ffffff","#000000","#ff0000"]';
+  localStorage.setItem("color-favorites", original);
+  render(<App />);
+  fireEvent.click(screen.getByLabelText("Remove #000000 from favorites"));
+  fireEvent.click(screen.getByText("Undo"));
+  expect(localStorage.getItem("color-favorites")).toBe(original);
+});
