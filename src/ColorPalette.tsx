@@ -12,6 +12,8 @@ import { colorMetrics, hslToHex, textColor } from "./color";
 const harmonies = {
   Complementary: [0, 180],
   Analogous: [0, -30, 30],
+  "Split-complementary": [0, 150, 210],
+  Square: [0, 90, 180, 270],
   Triadic: [0, -120, 120],
 };
 
@@ -54,7 +56,7 @@ export function ColorPalette({
         aria-label={harmony + " palette"}
         aria-live="polite"
         aria-atomic="true"
-        className="my-3 flex overflow-hidden rounded-lg border border-white/40 text-center text-sm narrow:text-xs"
+        className="my-3 flex flex-wrap overflow-hidden rounded-lg border border-white/40 text-center text-sm narrow:text-xs"
       >
         {harmonies[harmony].map((shift) => {
           const hex = shift === 0 ? color : hslToHex(hue + shift, saturation, sum / 510);
@@ -62,11 +64,12 @@ export function ColorPalette({
           return (
             <li
               key={shift}
-              className="flex-1 whitespace-pre-line leading-6"
+              className="min-w-18 flex-1 whitespace-pre-line leading-6"
               style={{ backgroundColor: hex, color: textColor(hex) }}
             >
               <button
                 className="w-full py-6 enabled:cursor-pointer focus-visible:-outline-offset-4"
+                aria-label={label + " " + hex}
                 disabled={hex === color}
                 onClick={() => onSelect(hex)}
               >{`${label}\n${hex}`}</button>

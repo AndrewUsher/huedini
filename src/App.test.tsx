@@ -1086,3 +1086,15 @@ it("switches tools by keyboard without rolling or losing a draft", async () => {
   expect(screen.getByRole<HTMLInputElement>("textbox").value).toBe("abc");
   expect(screen.getByRole<HTMLButtonElement>("button", { name: "Back" }).disabled).toBe(true);
 });
+it("wraps square harmony hues and applies a swatch", async () => {
+  history.replaceState(null, "", "/#0000ff");
+  render(<App />);
+  selectTab("Palette");
+  const user = userEvent.setup();
+  await user.click(screen.getByRole("combobox", { name: "Palette" }));
+  await user.click(screen.getByRole("option", { name: "Square" }));
+  await user.click(screen.getByRole("button", { name: "+180° #ffff00" }));
+  expect(screen.getByText("#ffff00")).toBeTruthy();
+  await user.click(screen.getByText("Back"));
+  expect(screen.getByText("#0000ff")).toBeTruthy();
+});
