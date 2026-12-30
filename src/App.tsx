@@ -272,6 +272,9 @@ export function App() {
             dispatch={date ? daily.exit : dispatch}
             focusRoll={() => button.current?.focus({ preventScroll: true })}
           />
+          <p className="mt-4 text-sm">
+            Daily streak · {daily.streaks.current} days · Longest {daily.streaks.longest}
+          </p>
           {!standard.active &&
             daily.dates.map((day) => {
               if (day === date) return null;
