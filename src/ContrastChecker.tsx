@@ -4,6 +4,9 @@ import { useState } from "react";
 import { Button } from "@/components/glass/button";
 import { textColor, contrastRatio } from "./color";
 
+export function grade(ratio: number, threshold: number) {
+  return ratio >= threshold ? "Pass" : "Fail";
+}
 export function ContrastChecker({ background }: { background: string }) {
   const [foreground, setForeground] = useState("#000000");
   const ratio = contrastRatio(foreground, background);
@@ -30,8 +33,10 @@ export function ContrastChecker({ background }: { background: string }) {
       </div>
       <div role="status" aria-atomic="true" className="pb-3">
         <p className="mb-1 text-lg">Contrast ratio {Number(ratio.toFixed(2))}:1</p>
-        <p>Normal text (AA) · {ratio >= 4.5 ? "Pass" : "Fail"}</p>
-        <p>Large text (AA) · {ratio >= 3 ? "Pass" : "Fail"}</p>
+        <p>Normal text (AA) · {grade(ratio, 4.5)}</p>
+        <p>Large text (AA) · {grade(ratio, 3)}</p>
+        <p>Normal text (AAA) · {grade(ratio, 7)}</p>
+        <p>Large text (AAA) · {grade(ratio, 4.5)}</p>
       </div>
       {ratio < 4.5 && (
         <Button variant="secondary" className="mb-3" onClick={() => setForeground(suggestion)}>
