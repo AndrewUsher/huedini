@@ -2,6 +2,8 @@
 
 [Open the generator](https://huedini.andrewusher.dev/) to get a random background color. Click **Click Me** or press Space to roll another.
 
+Use **Color** to sample an image or save favorites, **Palette** to explore harmonies and contrast, **Export** to share gradients or download wallpapers, and **Games** to test your eye.
+
 ## Change the format and copy a color
 
 - Choose HEX (the default), RGB, or HSL below the code. You can use the arrow keys when the selector has focus.
@@ -14,14 +16,24 @@
 
 Outside Rainbow Hunt, you can enter a color or sample one from an image.
 
-- Paste a value into **Custom color** and press Enter or click **Apply**. Your display format stays the same.
-- Open **Pick a color from an image**, choose a local PNG or JPEG, and tap a pixel. The image stays on your device.
-- The picker adds the pixel's RGB color to history at full opacity. It skips fully transparent pixels.
+Paste a value into **Custom color** and press Enter or click **Apply**. Your display format stays the same.
 
 These values all give you the same blue.
 
 - HEX accepts three or six digits with an optional `#`, like `369` or `#336699`.
 - RGB and HSL accept spaces or commas, like `rgb(51 102 153)` or `hsl(210, 50%, 40%)`.
+
+### Pick a pixel or extract a palette
+
+Under **Pick a color from an image**, choose a PNG or JPEG. The image stays on your device. Select one of up to five common colors below the image, or tap a pixel to sample it directly.
+
+For precise keyboard control, focus the image and use the arrow keys to move one source pixel at a time. The picker reports the coordinates and color. Press Enter to apply the sample. Fully transparent pixels are skipped. Other pixels enter history at full opacity.
+
+### Preview and save color ranges
+
+In **Color range**, adjust hue, saturation, and lightness to narrow the next roll. The preview updates without adding anything to history. For reds, try a hue range of 340° to 20°. Hue wraps through 0°.
+
+Open **Range presets**, enter a name, and choose **Save preset**. Select a saved name to restore its limits, reuse the name to update it, or choose **Delete** to remove it. **Reset range** restores unrestricted rolls and keeps your presets. Presets stay in this browser when local storage is available.
 
 ## Paint names and pixel pets
 
@@ -31,16 +43,31 @@ These values all give you the same blue.
 ## Slideshow
 
 - Choose **Start slideshow** to roll a color from the current range every 5, 10, 30, or 60 seconds.
+- With at least two saved colors, check **Play favorites** before starting. Playback cycles through the swatches in display order and pauses if fewer than two remain.
 - Changing the interval restarts the countdown. With reduced motion enabled, colors change without fading.
 - Choose **Pause slideshow** to keep the current color. Hiding the tab or starting a game also stops playback. Start it again when you're ready.
 
 ## History and favorites
 
 - Use **Back** and **Forward** to browse up to 30 colors in this tab, including the current color and custom colors. Browsing keeps your format and hunt progress.
+- Expand **Recent colors** to jump straight to a swatch. A checkmark shows your current position. You can still step forward after jumping back.
 - Rolling or applying a color after going back replaces the forward history. Reloading clears history.
-- Choose **Save favorite** to save a color in this browser. Favorites appear newest first. Without local storage, changes last until you reload or close the page.
+- Choose **Save favorite** to save a color in this browser. Favorites appear newest first and sync across open tabs in the same browser. Without local storage, changes last until you reload or close the page.
 - Select a different swatch to add that color to history without using a hunt roll.
-- Click **×** on a swatch or choose **Remove favorite** for the current color. Both leave the background unchanged.
+- Click **×** on a swatch or choose **Remove favorite** for the current color. Both leave the background unchanged. Choose **Undo** to put the swatch back in its original position.
+
+### Move favorites to another browser
+
+1. Open **Back up or restore favorites** and choose **Download favorites JSON**.
+2. In the other browser, open the same section and select the file under **Import favorites JSON**.
+3. Review the new colors and choose **Merge favorites**. Existing favorites keep their order, duplicates are skipped, and invalid files leave the list unchanged.
+
+## Build a palette and check contrast
+
+[Start with rose](https://huedini.andrewusher.dev/#d94d70) and open **Palette**. Choose Complementary, Analogous, Triadic, Split-complementary, or Square. Select a harmony swatch to make it the new base color. **Back** restores the previous color without spending a hunt roll.
+
+- In **Tints and shades**, mix the base color with white or black. Choose a step to apply it, or use **Copy scale CSS** to copy all nine steps as a `:root` block. Variables run from `--color-1` to `--color-9` in display order, with the base at `--color-5`.
+- In **Check text contrast**, choose a text color to preview it against the current background. The checker reports the contrast ratio and WCAG AA and AAA results for normal and large text. If normal text fails AA, you can apply whichever of black or white gives higher contrast.
 
 ## Mix two colors
 
@@ -50,14 +77,16 @@ These values all give you the same blue.
 
 ## Wallpapers and gradients
 
-- Open **Download wallpaper** to save a solid-color PNG in portrait (2304 × 4096 px) or landscape (4096 × 2304 px). The filename includes the hex code and dimensions, like `336699-2304x4096.png`.
-- Open **Preview gradient** to blend the current color with a second color. Set the angle, then copy the CSS declaration or download a portrait or landscape PNG.
-- The gradient fills the image at your chosen angle. Closing the preview leaves your color and history unchanged.
+On **Export**, choose **Download wallpaper** for a solid color or **Preview gradient** to blend the current color with a second one. Adjust the angle and copy the CSS declaration, or choose **Copy gradient link** to share both colors and the angle. [Open a rose-to-black gradient at 135°](https://huedini.andrewusher.dev/#gradient-d94d70-000000-135).
+
+Both tools offer portrait (2304 × 4096 px), landscape (4096 × 2304 px), and square (2048 × 2048 px) PNGs. Filenames include the colors and dimensions, like `336699-2048x2048.png`.
+
+If clipboard access is blocked, the scale, gradient link, and rainbow copy buttons select the text for manual copying.
 
 ## Guess the Hex
 
 - Choose **Start Guess the Hex** and pick the code that matches the background. Your first guess is final and reveals the answer.
-- After five rounds, check your score and choose **Play again** or **Exit**.
+- After five rounds, review your score. Each missed round shows your pick beside the correct color with both hex codes. **Play again** clears the review. **Exit** returns to the generator.
 - The game uses the full color range and leaves your history unchanged.
 
 ## Rainbow Hunt
@@ -78,6 +107,7 @@ Open **Color guide** to see each stripe's hue range and collected hex code. Afte
 ### After a win
 
 - Choose **Download rainbow PNG** to save a 2400 × 1600 image with your stripes, hex codes, and roll count.
+- Choose **Copy rainbow CSS** to turn a completed standard or daily hunt into a gradient with seven equal, solid stripes. You can also copy the CSS from an expanded gallery entry.
 - Choose **Hunt Again** for a new rainbow or **Exit** to return to the generator.
 - Open **Rainbow gallery** to see your 10 most recent wins in this browser, newest first. Expand a win to see its stripes and codes. Without local storage, new wins last only for this session.
 - Clearing the gallery requires confirmation and keeps your hunt and personal best intact.
@@ -87,6 +117,7 @@ Open **Color guide** to see each stripe's hue range and collected hex code. Afte
 - Choose **Start Daily Rainbow Hunt** for the displayed UTC date. Everyone gets the same sequence regardless of range filters. Stripes fill automatically, so everyone who finishes gets the same roll count.
 - Use **Exit** to switch between daily and standard hunts. With local storage, this browser saves each daily run separately.
 - You can revisit today's result until midnight UTC. When the date changes, start the new challenge or continue an unfinished one.
+- **Daily streak** counts consecutive completed UTC puzzle dates. Yesterday’s streak stays active through today. Finishing an older puzzle can fill a gap. **Longest** shows your best streak.
 - Daily runs leave your standard personal best and gallery unchanged.
 
 ## Run locally
@@ -114,7 +145,7 @@ Open the URL Vite prints in your terminal. [src/App.tsx](src/App.tsx) handles co
 - `pnpm preview` serves the build locally.
 - To publish the site, serve the contents of `dist/`.
 
-### Test PNG downloads in Chromium
+### Test the production build in Chromium
 
 Run `pnpm exec playwright install chromium` once, then run `pnpm build && pnpm test:browser`.
-Playwright starts the production preview on port 4173, downloads a square wallpaper and gradient, and checks their dimensions and pixels. CI retains failure traces, screenshots, and downloaded files in the browser-diagnostics artifact for seven days.
+Playwright starts the production preview on port 4173. Tests cover keyboard sampling, presets, history, cross-tab favorites, slideshows, mobile palettes, contrast, shared links, clipboard fallback, and games. The download tests check the dimensions and pixels of square wallpaper and gradient PNGs. CI retains failure traces, screenshots, and downloaded files in the browser-diagnostics artifact for seven days.
