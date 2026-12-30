@@ -1,3 +1,5 @@
+import { gradientLink } from "./gradientLink";
+import { CopyText } from "./CopyText";
 import { Card } from "@/components/glass/card";
 import { Input } from "@/components/glass/input";
 import { Slider } from "@/components/glass/slider";
@@ -5,9 +7,15 @@ import { useState } from "react";
 import { DownloadButtons } from "./WallpaperDownload";
 import { textColor } from "./color";
 
-export function GradientPreview({ color }: { color: string }) {
-  const [second, setSecond] = useState<string>();
-  const [angle, setAngle] = useState(135);
+export function GradientPreview({
+  color,
+  initial,
+}: {
+  color: string;
+  initial?: { end: string; angle: number };
+}) {
+  const [second, setSecond] = useState(initial?.end);
+  const [angle, setAngle] = useState(initial?.angle ?? 135);
   const end = second ?? (textColor(color) === "black" ? "#000000" : "#ffffff");
   const gradient = `linear-gradient(${angle}deg, ${color}, ${end})`;
 
@@ -46,6 +54,7 @@ export function GradientPreview({ color }: { color: string }) {
       <code className="block select-all wrap-anywhere pb-3 text-sm">
         background-image: {gradient};
       </code>
+      <CopyText label="Copy gradient link" text={gradientLink(color, end, angle)} />
       <div className="grid gap-2 border-t border-white/25 py-3">
         <p className="text-sm">Download gradient PNG</p>
         <DownloadButtons color={color} gradient={{ end, angle }} />

@@ -12,6 +12,7 @@ import { ColorPalette } from "./ColorPalette";
 import { ColorScale } from "./ColorScale";
 import { ColorRange, randomColor, rangeError, unrestricted } from "./ColorRange";
 import { ContrastChecker } from "./ContrastChecker";
+import { readGradient } from "./gradientLink";
 import { GradientPreview } from "./GradientPreview";
 import { WallpaperDownload } from "./WallpaperDownload";
 import { useFavorites, Favorites } from "./Favorites";
@@ -35,10 +36,14 @@ function restoreFormat(): Format {
 }
 
 export function App() {
+  const [shared] = useState(() => readGradient(location.hash));
   const favorites = useFavorites();
   const copyButton = useRef<HTMLButtonElement>(null);
   const [{ colors, index }, setHistory] = useState(() => ({
-    colors: [/^#[0-9a-f]{6}$/i.test(location.hash) ? location.hash.toLowerCase() : randomColor()],
+    colors: [
+      shared?.start ??
+        (/^#[0-9a-f]{6}$/i.test(location.hash) ? location.hash.toLowerCase() : randomColor()),
+    ],
     index: 0,
   }));
   const color = colors[index];
@@ -79,7 +84,7 @@ export function App() {
   const error = date ? undefined : rangeError(limits);
   const finished = !!date && hunt.colors.every(Boolean);
 
-  const [tab, setTab] = useState(hunt.active ? "Games" : "Color");
+  const [tab, setTab] = useState(shared ? "Export" : hunt.active ? "Games" : "Color");
 
   function roll() {
     if (date) {
@@ -246,7 +251,7 @@ export function App() {
           {!hunt.active && <Cauldron color={color} onApply={addColor} />}
         </TabsContent>
         <TabsContent value="Export" forceMount hidden={tab !== "Export"}>
-          <GradientPreview color={color} />
+          <GradientPreview initial={shared} color={color} />
           <WallpaperDownload color={color} />
         </TabsContent>
         <TabsContent value="Games" forceMount hidden={tab !== "Games"}>

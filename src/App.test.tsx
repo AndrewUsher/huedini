@@ -1192,3 +1192,18 @@ it("cycles favorites in order and stops when only one remains", () => {
   fireEvent.click(screen.getByText("Remove favorite"));
   expect(screen.getByText("Start slideshow").hasAttribute("disabled")).toBe(true);
 });
+it("reopens the exported gradient link with matching CSS", async () => {
+  const user = userEvent.setup();
+  history.replaceState(null, "", "/#abcdef");
+  const view = render(<App />);
+  selectTab("Export");
+  fireEvent.change(screen.getByLabelText("Second color"), { target: { value: "#123456" } });
+  const css = screen.getByText(/background-image:/).textContent!;
+  await user.click(screen.getByText("Copy gradient link"));
+  const url = await navigator.clipboard.readText();
+  view.unmount();
+  history.replaceState(null, "", url);
+  render(<App />);
+  expect(screen.getByRole("tab", { selected: true }).textContent).toBe("Export");
+  expect(screen.getByText(css)).toBeTruthy();
+});
