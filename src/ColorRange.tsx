@@ -57,6 +57,17 @@ export function randomColor(limits = unrestricted) {
   );
 }
 
+export function previewColors(limits: Limits) {
+  if (rangeError(limits)) return [];
+  const start = +limits.hueFrom;
+  const span = (+limits.hueTo - start + 360) % 360;
+  return Array.from({ length: 9 }, (_, i) => {
+    const fraction = i / 8;
+    const channel = (key: "saturation" | "lightness") =>
+      (+limits[`${key}From`] * (1 - fraction) + +limits[`${key}To`] * fraction) / 100;
+    return hslToHex(start + span * fraction, channel("saturation"), channel("lightness"));
+  });
+}
 type Preset = { name: string; limits: Limits };
 const presetKey = "color-range-presets";
 function loadPresets(): Preset[] {
@@ -127,6 +138,19 @@ export function ColorRange({
           </div>
         ))}
       </div>
+      {!error && (
+        <div
+          className="mt-3 flex overflow-hidden rounded-lg"
+          role="group"
+          aria-label="Range preview"
+        >
+          {previewColors(limits).map((hex, i) => (
+            <span key={i} className="h-8 flex-1" style={{ backgroundColor: hex }} title={hex}>
+              <span aria-label={hex} role="img" />
+            </span>
+          ))}
+        </div>
+      )}
       <p className="my-3 text-sm">For reds, try 340° to 20°. Hue wraps through 0°.</p>
       {error && (
         <p role="alert" className="mb-2">
