@@ -1,3 +1,4 @@
+import { CopyText } from "./CopyText";
 import { Card } from "@/components/glass/card";
 import { Button } from "@/components/glass/button";
 import { colorScale, textColor } from "./color";
@@ -9,11 +10,15 @@ export function ColorScale({
   color: string;
   onSelect: (hex: string) => void;
 }) {
+  const scale = colorScale(color);
+  const css = [":root {", ...scale.map(({ hex }, i) => `  --color-${i + 1}: ${hex};`), "}"].join(
+    "\n",
+  );
   return (
     <Card className="mt-4 block px-4 py-1 text-left">
       <h2 className="py-3 font-medium">Tints and shades</h2>
       <div role="group" aria-label="Color scale" className="grid pb-3">
-        {colorScale(color).map(({ step, hex }) => {
+        {scale.map(({ step, hex }) => {
           const label = step === 0 ? "Base" : `${Math.abs(step)}% ${step > 0 ? "white" : "black"}`;
           return (
             <Button
@@ -30,6 +35,7 @@ export function ColorScale({
           );
         })}
       </div>
+      <CopyText label="Copy scale CSS" text={css} />
     </Card>
   );
 }

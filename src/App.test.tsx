@@ -1098,3 +1098,13 @@ it("wraps square harmony hues and applies a swatch", async () => {
   await user.click(screen.getByText("Back"));
   expect(screen.getByText("#0000ff")).toBeTruthy();
 });
+it("copies scale colors in display order", async () => {
+  const user = userEvent.setup();
+  render(<App />);
+  selectTab("Palette");
+  const scale = screen.getByRole("group", { name: "Color scale" });
+  await user.click(screen.getByText("Copy scale CSS"));
+  expect((await navigator.clipboard.readText()).match(/#[a-f0-9]{6}/g)).toEqual(
+    scale.textContent?.match(/#[a-f0-9]{6}/g),
+  );
+});
