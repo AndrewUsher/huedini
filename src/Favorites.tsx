@@ -1,6 +1,6 @@
 import { Button } from "@/components/glass/button";
-import { useRef, useState } from "react";
-import { decode, restoreFavorites, saveFavorites } from "./favoriteStorage";
+import { useEffect, useRef, useState } from "react";
+import { favoriteKey, decode, restoreFavorites, saveFavorites } from "./favoriteStorage";
 
 type Props = {
   color: string;
@@ -9,6 +9,16 @@ type Props = {
 
 export function Favorites({ color, onSelect }: Props) {
   const [{ colors, sessionOnly }, setFavorites] = useState(restoreFavorites);
+  useEffect(() => {
+    if (sessionOnly) return;
+    function sync(event: StorageEvent) {
+      if (event.key !== favoriteKey && event.key !== null) return;
+      if (event.storageArea && event.storageArea !== window.localStorage) return;
+      setFavorites({ colors: decode(event.newValue) ?? [], sessionOnly: false });
+    }
+    window.addEventListener("storage", sync);
+    return () => window.removeEventListener("storage", sync);
+  }, [sessionOnly]);
   const toggleButton = useRef<HTMLButtonElement>(null);
   const saved = colors.includes(color);
 

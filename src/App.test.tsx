@@ -1153,3 +1153,20 @@ it("jumps between duplicate history entries without discarding forward entries",
   fireEvent.click(screen.getByText("Forward"));
   expect(entries[6].getAttribute("aria-current")).toBe("true");
 });
+it("reflects remote favorites without writing them back", () => {
+  history.replaceState(null, "", "/#ffffff");
+  render(<App />);
+  const save = vi.spyOn(Storage.prototype, "setItem");
+  function sync(key: string | null, newValue: string | null) {
+    fireEvent(window, new StorageEvent("storage", { key, newValue }));
+  }
+  sync("color-favorites", '["fff"]');
+  sync("unrelated", null);
+  expect(screen.getByText("Remove favorite")).toBeTruthy();
+  sync("color-favorites", "[]");
+  expect(screen.getByText("Save favorite")).toBeTruthy();
+  sync("color-favorites", '["fff"]');
+  sync(null, null);
+  expect(screen.getByText("Save favorite")).toBeTruthy();
+  expect(save).not.toHaveBeenCalled();
+});

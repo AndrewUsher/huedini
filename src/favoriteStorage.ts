@@ -1,6 +1,6 @@
 import { parseColor } from "./color";
 
-const key = "color-favorites";
+export const favoriteKey = "color-favorites";
 
 export function decode(raw: string | null, strict = false): string[] | null {
   if (!raw) return null;
@@ -23,7 +23,7 @@ export function decode(raw: string | null, strict = false): string[] | null {
 
 export function restoreFavorites() {
   try {
-    return { colors: decode(localStorage.getItem(key)) ?? [], sessionOnly: false };
+    return { colors: decode(localStorage.getItem(favoriteKey)) ?? [], sessionOnly: false };
   } catch {
     return { colors: [], sessionOnly: true };
   }
@@ -31,7 +31,7 @@ export function restoreFavorites() {
 
 export function saveFavorites(colors: string[]) {
   try {
-    localStorage.setItem(key, JSON.stringify(colors));
+    localStorage.setItem(favoriteKey, JSON.stringify(colors));
     return true;
   } catch {
     return false;
