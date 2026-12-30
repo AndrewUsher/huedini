@@ -33,10 +33,31 @@ export function ContrastChecker({ background }: { background: string }) {
       </div>
       <div role="status" aria-atomic="true" className="pb-3">
         <p className="mb-1 text-lg">Contrast ratio {Number(ratio.toFixed(2))}:1</p>
-        <p>Normal text (AA) · {grade(ratio, 4.5)}</p>
-        <p>Large text (AA) · {grade(ratio, 3)}</p>
-        <p>Normal text (AAA) · {grade(ratio, 7)}</p>
-        <p>Large text (AAA) · {grade(ratio, 4.5)}</p>
+        <table className="w-full text-right" aria-label="Contrast results">
+          <thead>
+            <tr>
+              <th className="text-left">Text size</th>
+              <th>AA</th>
+              <th>AAA</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row" className="text-left font-normal">
+                Normal
+              </th>
+              <td>{grade(ratio, 4.5)}</td>
+              <td>{grade(ratio, 7)}</td>
+            </tr>
+            <tr>
+              <th scope="row" className="text-left font-normal">
+                Large
+              </th>
+              <td>{grade(ratio, 3)}</td>
+              <td>{grade(ratio, 4.5)}</td>
+            </tr>
+          </tbody>
+        </table>
       </div>
       {ratio < 4.5 && (
         <Button variant="secondary" className="mb-3" onClick={() => setForeground(suggestion)}>

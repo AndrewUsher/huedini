@@ -121,9 +121,9 @@ test("mobile harmonies, CSS scale and contrast", async ({ page }) => {
   await button(page, "Copy scale CSS").click();
   await expect.poll(() => clipboard(page)).toContain("#00ffff;");
   await page.getByLabel("Text color").fill("#00ffff");
-  await expect(page.getByText("Normal text (AAA) · Fail")).toBeVisible();
+  await expect(page.getByRole("row", { name: /^Normal .* Fail$/ })).toBeVisible();
   await button(page, /Use #000000/).click();
-  await expect(page.getByText("Normal text (AAA) · Pass")).toBeVisible();
+  await expect(page.getByRole("row", { name: /^Normal .* Pass$/ })).toBeVisible();
 });
 
 test("custom gradient opens in a fresh tab", async ({ page, context }) => {

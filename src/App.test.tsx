@@ -426,17 +426,17 @@ it("checks both AA sizes as the text and background colors change", () => {
   render(<App />);
   selectTab("Palette");
   expect(screen.getByText("Contrast ratio 21:1")).toBeTruthy();
-  expect(screen.getByText("Normal text (AA) · Pass")).toBeTruthy();
+  expect(screen.getByRole("row", { name: /^Normal Pass / })).toBeTruthy();
   fireEvent.change(screen.getByLabelText("Text color"), { target: { value: "#ff0000" } });
   const preview = screen.getByText("A splash of color").parentElement!;
   expect(preview.style.color).toBe("rgb(255, 0, 0)");
   expect(screen.getByText("Contrast ratio 4:1")).toBeTruthy();
-  expect(screen.getByText("Normal text (AA) · Fail")).toBeTruthy();
-  expect(screen.getByText("Large text (AA) · Pass")).toBeTruthy();
+  expect(screen.getByRole("row", { name: /^Normal Fail / })).toBeTruthy();
+  expect(screen.getByRole("row", { name: /^Large Pass / })).toBeTruthy();
   fireEvent.click(screen.getByText("Generate color"));
   expect(preview.style.backgroundColor).toBe(preview.style.color);
   expect(screen.getByText("Contrast ratio 1:1")).toBeTruthy();
-  expect(screen.getByText("Large text (AA) · Fail")).toBeTruthy();
+  expect(screen.getByRole("row", { name: /^Large Fail / })).toBeTruthy();
 });
 
 it("uses current limits for click and Space, wraps hue and resets to RGB", () => {
