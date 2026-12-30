@@ -1,3 +1,4 @@
+import { imagePalette } from "./imagePalette";
 import { Card } from "@/components/glass/card";
 import { Button } from "@/components/glass/button";
 import { Input } from "@/components/glass/input";
@@ -5,6 +6,7 @@ import { useEffect, useState } from "react";
 import { toHex } from "./color";
 
 export function ImagePicker({ onApply }: { onApply: (color: string) => void }) {
+  const [palette, setPalette] = useState<string[]>([]);
   const [url, setUrl] = useState("");
   const [message, setMessage] = useState("");
 
@@ -64,6 +66,7 @@ export function ImagePicker({ onApply }: { onApply: (color: string) => void }) {
                 clear("Unsupported file. Choose a PNG or JPEG.");
                 return;
               }
+              setPalette([]);
               setCursor(undefined);
               setMessage("");
               setUrl(URL.createObjectURL(file));
@@ -104,6 +107,7 @@ export function ImagePicker({ onApply }: { onApply: (color: string) => void }) {
                   );
                 }}
                 key={url}
+                onLoad={(e) => setPalette(imagePalette(e.currentTarget))}
                 src={url}
                 alt="Select a pixel from your image"
                 draggable={false}
@@ -130,6 +134,21 @@ export function ImagePicker({ onApply }: { onApply: (color: string) => void }) {
                   style={{ left: cursor.left, top: cursor.top }}
                 />
               )}
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {palette.map((hex) => (
+                <button
+                  key={hex}
+                  className="size-11 rounded-lg border"
+                  style={{ backgroundColor: hex }}
+                  aria-label={"Apply image color " + hex}
+                  title={hex}
+                  onClick={() => {
+                    onApply(hex);
+                    setMessage("Applied " + hex);
+                  }}
+                />
+              ))}
             </div>
             <Button
               variant="ghost"
