@@ -113,3 +113,8 @@ Open the URL Vite prints in your terminal. [src/App.tsx](src/App.tsx) handles co
 - `pnpm build` checks TypeScript and builds the site in `dist/` with Vite.
 - `pnpm preview` serves the build locally.
 - To publish the site, serve the contents of `dist/`.
+
+### Test PNG downloads in Chromium
+
+Run `pnpm exec playwright install chromium` once, then run `pnpm build && pnpm test:browser`.
+Playwright starts the production preview on port 4173, downloads a square wallpaper and gradient, and checks their dimensions and pixels. CI retains failure traces, screenshots, and downloaded files in the browser-diagnostics artifact for seven days.
