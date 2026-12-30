@@ -1,6 +1,6 @@
 import { Button } from "@/components/glass/button";
 import { useRef, useState } from "react";
-import { restoreFavorites, saveFavorites } from "./favoriteStorage";
+import { decode, restoreFavorites, saveFavorites } from "./favoriteStorage";
 
 type Props = {
   color: string;
@@ -12,9 +12,14 @@ export function Favorites({ color, onSelect }: Props) {
   const toggleButton = useRef<HTMLButtonElement>(null);
   const saved = colors.includes(color);
 
+  const [backup, setBackup] = useState<string[] | null>();
+  const additions = backup?.filter((hex) => !colors.includes(hex));
+  function update(next: string[]) {
+    setFavorites({ colors: next, sessionOnly: sessionOnly || !saveFavorites(next) });
+  }
   function toggle(hex: string) {
     const next = colors.includes(hex) ? colors.filter((item) => item !== hex) : [hex, ...colors];
-    setFavorites({ colors: next, sessionOnly: sessionOnly || !saveFavorites(next) });
+    update(next);
   }
 
   return (
@@ -70,6 +75,61 @@ export function Favorites({ color, onSelect }: Props) {
           ))}
         </ul>
       )}
+      <details className="glass mt-2 rounded-control p-2 text-sm">
+        <summary className="cursor-pointer">Back up or restore favorites</summary>
+        <a
+          className="block py-2 underline"
+          download="huedini-favorites.json"
+          href={"data:application/json;charset=utf-8," + encodeURIComponent(JSON.stringify(colors))}
+        >
+          Download favorites JSON
+        </a>
+        <label>
+          Import favorites JSON
+          <input
+            type="file"
+            className="block w-full py-2"
+            accept=".json,application/json"
+            onChange={async (event) => {
+              const input = event.currentTarget;
+              const file = input.files?.[0];
+              if (!file) return;
+              input.value = "";
+              input.disabled = true;
+              setBackup(undefined);
+              try {
+                setBackup(decode(await file.text(), true));
+              } catch {
+                setBackup(null);
+              } finally {
+                input.disabled = false;
+              }
+            }}
+          />
+        </label>
+        {backup === null && (
+          <p role="alert">Invalid favorites file. Choose a JSON array of colors.</p>
+        )}
+        {additions && (
+          <>
+            <p className="max-h-32 overflow-auto">
+              {additions.length} new colors · {additions.join(", ")}
+            </p>
+            <Button
+              disabled={!additions.length}
+              onClick={() => {
+                update([...colors, ...additions]);
+                setBackup(undefined);
+              }}
+            >
+              Merge favorites
+            </Button>
+            <Button variant="ghost" onClick={() => setBackup(undefined)}>
+              Cancel import
+            </Button>
+          </>
+        )}
+      </details>
     </section>
   );
 }

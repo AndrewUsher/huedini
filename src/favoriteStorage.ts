@@ -2,20 +2,20 @@ import { parseColor } from "./color";
 
 const key = "color-favorites";
 
-function decode(raw: string | null): string[] {
-  if (!raw) return [];
+export function decode(raw: string | null, strict = false): string[] | null {
+  if (!raw) return null;
   let values: unknown;
   try {
     values = JSON.parse(raw);
   } catch {
-    return [];
+    return null;
   }
-  if (!Array.isArray(values)) return [];
+  if (!Array.isArray(values)) return null;
 
   const colors = new Set<string>();
   for (const value of values) {
-    if (typeof value !== "string") continue;
-    const color = parseColor(value);
+    const color = typeof value === "string" ? parseColor(value) : null;
+    if (!color && strict) return null;
     if (color) colors.add(color);
   }
   return [...colors];
@@ -23,7 +23,7 @@ function decode(raw: string | null): string[] {
 
 export function restoreFavorites() {
   try {
-    return { colors: decode(localStorage.getItem(key)), sessionOnly: false };
+    return { colors: decode(localStorage.getItem(key)) ?? [], sessionOnly: false };
   } catch {
     return { colors: [], sessionOnly: true };
   }
