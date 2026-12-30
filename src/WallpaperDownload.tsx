@@ -5,6 +5,7 @@ import { useState } from "react";
 const sizes = [
   { orientation: "Portrait", width: 2304, height: 4096 },
   { orientation: "Landscape", width: 4096, height: 2304 },
+  { orientation: "Square", width: 2048, height: 2048 },
 ];
 
 export function WallpaperDownload({ color }: { color: string }) {

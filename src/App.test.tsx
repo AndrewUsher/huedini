@@ -547,6 +547,7 @@ it("exports the live gradient without changing the current color or history", as
 it.each([
   ["Portrait", 2304, 4096],
   ["Landscape", 4096, 2304],
+  ["Square", 2048, 2048],
 ] as const)("downloads a %s wallpaper using the current color", (orientation, width, height) => {
   const context = { fillStyle: "", fillRect: vi.fn() };
   const getContext = vi
