@@ -267,13 +267,13 @@ it("copies a custom color in the selected format and starts a hunt with zero rol
   const write = vi.spyOn(navigator.clipboard, "writeText");
   render(<App />);
   await user.click(screen.getByText("RGB"));
-  await user.type(screen.getByRole("textbox"), "336699");
+  await user.type(screen.getByRole("textbox", { name: /Custom color/ }), "336699");
   await user.click(screen.getByRole("button", { name: "Apply" }));
   await user.click(screen.getByRole("button", { name: "Copy rgb code" }));
   expect(write).toHaveBeenCalledWith("rgb(51 102 153)");
   selectTab("Games");
   await user.click(screen.getByText("Start Rainbow Hunt"));
-  expect(screen.queryByRole("textbox")).toBeNull();
+  expect(screen.queryByRole("textbox", { name: /Custom color/ })).toBeNull();
   expect(screen.getByText("0 rolls")).toBeTruthy();
 });
 
@@ -282,7 +282,7 @@ it.each(["rgb(51 102 153)", "hsl(210 50% 40%)"])(
   async (input) => {
     const user = userEvent.setup();
     render(<App />);
-    await user.click(screen.getByRole("textbox"));
+    await user.click(screen.getByRole("textbox", { name: /Custom color/ }));
     await user.paste(input);
     await user.keyboard("{Enter}");
     expect(screen.getByText("#336699")).toBeTruthy();
@@ -298,7 +298,7 @@ it("revisits colors in the selected format without generating or counting hunt r
   const forward = screen.getByRole<HTMLButtonElement>("button", { name: "Forward" });
   expect(back.disabled).toBe(true);
   expect(forward.disabled).toBe(true);
-  await user.type(screen.getByRole("textbox"), "369{Enter}");
+  await user.type(screen.getByRole("textbox", { name: /Custom color/ }), "369{Enter}");
   selectTab("Games");
   await user.click(screen.getByText("Start Rainbow Hunt"));
   await user.click(screen.getByText("Click Me"));
@@ -650,6 +650,27 @@ it.each(["image/png", "image/jpeg"])("samples scaled local %s pixels into histor
   expect(revoke).toHaveBeenCalledWith("blob:photo");
 });
 
+it("restores wrapped presets independently of the current range", () => {
+  const view = render(<App />);
+  fireEvent.click(screen.getByText("Range presets"));
+  for (const [name, value] of [
+    ["hue from", "340"],
+    ["hue to", "20"],
+    ["Preset name", "Reds"],
+  ])
+    fireEvent.change(screen.getByLabelText(name), { target: { value } });
+  fireEvent.click(screen.getByText("Save preset"));
+  fireEvent.click(screen.getByText("Reset range"));
+  view.unmount();
+  render(<App />);
+  fireEvent.click(screen.getByText("Range presets"));
+  fireEvent.click(screen.getByText("Reds"));
+  expect(screen.getByLabelText<HTMLInputElement>("hue from").value).toBe("340");
+  expect(screen.getByLabelText<HTMLInputElement>("hue to").value).toBe("20");
+  expect(screen.getByText("Back").hasAttribute("disabled")).toBe(true);
+  fireEvent.click(screen.getByLabelText("Delete Reds"));
+  expect(screen.queryByText("Reds")).toBeNull();
+});
 it("runs one opt-in slideshow timer and restarts the countdown on interval changes", () => {
   vi.useFakeTimers();
   history.replaceState(null, "", "/#ffffff");
@@ -1076,14 +1097,14 @@ it("retains a completed daily without replacing a standard best or adding a gall
 it("switches tools by keyboard without rolling or losing a draft", async () => {
   const user = userEvent.setup();
   render(<App />);
-  await user.type(screen.getByRole("textbox"), "abc");
+  await user.type(screen.getByRole("textbox", { name: /Custom color/ }), "abc");
   await user.click(screen.getByRole("tab", { name: "Color" }));
   await user.keyboard("{ArrowRight} ");
   expect(screen.getByRole("tab", { selected: true }).textContent).toBe("Palette");
   expect(screen.getByRole("tabpanel", { name: "Palette" })).toBeTruthy();
-  expect(screen.queryByRole("textbox")).toBeNull();
+  expect(screen.queryByRole("textbox", { name: /Custom color/ })).toBeNull();
   await user.keyboard("{Home}");
-  expect(screen.getByRole<HTMLInputElement>("textbox").value).toBe("abc");
+  expect(screen.getByRole<HTMLInputElement>("textbox", { name: /Custom color/ }).value).toBe("abc");
   expect(screen.getByRole<HTMLButtonElement>("button", { name: "Back" }).disabled).toBe(true);
 });
 it("wraps square harmony hues and applies a swatch", async () => {

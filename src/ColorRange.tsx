@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Card } from "@/components/glass/card";
 import { Button } from "@/components/glass/button";
 import { Input } from "@/components/glass/input";
@@ -56,6 +57,23 @@ export function randomColor(limits = unrestricted) {
   );
 }
 
+type Preset = { name: string; limits: Limits };
+const presetKey = "color-range-presets";
+function loadPresets(): Preset[] {
+  try {
+    const items = JSON.parse(localStorage.getItem(presetKey) ?? "[]");
+    if (Array.isArray(items))
+      return items.filter(
+        (item) =>
+          typeof item?.name === "string" &&
+          Object.keys(unrestricted).every((key) => typeof item.limits?.[key] === "string") &&
+          !rangeError(item.limits),
+      );
+  } catch {
+    /* Storage may be blocked. */
+  }
+  return [];
+}
 export function ColorRange({
   limits,
   onChange,
@@ -65,6 +83,18 @@ export function ColorRange({
   onChange: (limits: Limits) => void;
   error?: string;
 }) {
+  const [presets, setPresets] = useState(loadPresets);
+  const [name, setName] = useState("");
+  const [temporary, setTemporary] = useState(false);
+  function store(next: Preset[]) {
+    setPresets(next);
+    try {
+      localStorage.setItem(presetKey, JSON.stringify(next));
+      setTemporary(false);
+    } catch {
+      setTemporary(true);
+    }
+  }
   return (
     <Card className="mt-4 block px-4 pt-1 pb-4 text-left">
       <h2 className="py-3 font-medium">
@@ -111,6 +141,47 @@ export function ColorRange({
       >
         Reset range
       </Button>
+      <details className="mt-3">
+        <summary className="cursor-pointer">Range presets</summary>
+        <form
+          className="my-2 flex gap-2"
+          onSubmit={(event) => {
+            event.preventDefault();
+            if (!name.trim() || rangeError(limits)) return;
+            store([
+              { name: name.trim(), limits },
+              ...presets.filter((p) => p.name !== name.trim()),
+            ]);
+            setName("");
+          }}
+        >
+          <Input
+            aria-label="Preset name"
+            placeholder="Preset name"
+            maxLength={40}
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+          />
+          <Button disabled={!name.trim() || !!rangeError(limits)} type="submit">
+            {presets.some((p) => p.name === name.trim()) ? "Update" : "Save"} preset
+          </Button>
+        </form>
+        {presets.map((p) => (
+          <div className="flex justify-between gap-2" key={p.name}>
+            <button className="break-all underline" onClick={() => onChange(p.limits)}>
+              {p.name}
+            </button>
+            <Button
+              variant="ghost"
+              aria-label={"Delete " + p.name}
+              onClick={() => store(presets.filter((item) => item !== p))}
+            >
+              Delete
+            </Button>
+          </div>
+        ))}
+        {temporary && <p role="status">Preset changes last only for this session.</p>}
+      </details>
     </Card>
   );
 }
